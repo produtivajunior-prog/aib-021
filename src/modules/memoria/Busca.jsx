@@ -13,7 +13,7 @@ export default function Busca() {
   const lista = useMemo(() => regs.filter((r) => (!q || textoBusca(r).includes(q.toLowerCase())) && (!f.cat || r.cat === f.cat) && (!f.nuc || r.nucleoId === f.nuc) && (!f.proj || r.projetoId === f.proj) && (!f.resp || r.responsavel === f.resp) && (!f.st || r.status === f.st) && (!f.de || r.data >= f.de) && (!f.ate || r.data <= f.ate)).sort((a, b) => b.data.localeCompare(a.data)), [regs, q, f]);
   return (
     <>
-      <div className="pg-h"><div><h2>Busca e consulta</h2><p className="muted">Encontre qualquer acontecimento, inclusive de gestões anteriores. Digite uma palavra (ex.: “RAF Aurora”, “Ana Beatriz”, “PIPJ”) ou use os filtros.</p></div></div>
+      <div className="pg-h"><div><h2>Busca e consulta</h2><p className="muted">Encontre qualquer acontecimento, inclusive de gestões anteriores. Digite uma palavra (ex.: “RAF Aurora”, “Ana Exemplo”, “PIPJ”) ou use os filtros.</p></div></div>
       <Card className="busca">
         <input className="mi-search" placeholder="Buscar por título, descrição, projeto, responsável…" value={q} onChange={(e) => setQ(e.target.value)} />
         <div className="mi-filters tight">

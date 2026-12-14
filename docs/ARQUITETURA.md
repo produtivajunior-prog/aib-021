@@ -51,6 +51,10 @@ Dados e estilos independentes (`hubvp.memoria.v2`, classe `.mi-root`).
 ## Módulos operacionais (prévias para migração)
 
 - `pipj` (Gestão de PIPJ): Visão geral, Aprovação, Gerenciamento e Registros de alterações. Chave `hubvp.pipj.v1`, compartilhada com os formulários da Área dos membros (`src/hub/FormulariosMembro.jsx`: Solicitar PIPJ e Registrar ausência), que só enviam dados. A estrutura está pronta para a importação futura do sistema atual.
-- `pagamentos` (kanban de Processos de Pagamento, como no Monday), `gasolina` (Gestão de Gasolina) e `alocacoes` (Gestão de Alocações): dados fictícios no navegador. O sistema real não é alterado.
+- `pagamentos` (kanban de Processos de Pagamento, como no Monday), `gasolina` (Gestão de Gasolina) e `ausencias` (Gestão de Ausências, lê as ausências enviadas pelos membros): dados fictícios no navegador. O sistema real não é alterado.
 - Peças comuns: `src/hub/ui.jsx` (janela, campo, selo, aviso) e `src/hub/useLocal.js` (guarda no navegador + formatadores).
 - A sigla correta é **PIPJ** (não PPJ).
+
+## Central de Processos (formato do sistema atual)
+
+`src/modules/processos/seed.js` traz os 3 processos transcritos da gravação do "Central VP" (Retirada de PIPJ, Adição de saldo no Caju, Fechamento financeiro mensal) e as siglas. Novos processos são criados pelo botão "Novo processo", com um texto simples (`# Fase`, `PAPEL: passo`, `! aviso`, `@desvio`, `| tabela`). Fluxogramas: coloque o arquivo em `public/processos/` e informe o caminho no processo. Todos os nomes e valores das prévias são fictícios (sobrenome "Exemplo", valores redondos).

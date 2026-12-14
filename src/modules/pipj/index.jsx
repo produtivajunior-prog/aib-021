@@ -39,7 +39,7 @@ export default function Pipj() {
 
   return (
     <div className="pj-root">
-      <div className="hub-pg-h"><div><h1>Gestão de PIPJ</h1><p className="hub-muted" style={{ margin: '4px 0 0' }}>Aprovação das solicitações dos membros, saldos da equipe e registro das alterações.</p></div>
+      <div className="hub-pg-h"><div><h1>Gestão de PIPJ</h1><p className="hub-muted" style={{ margin: '4px 0 0' }}>Aprovação das solicitações de PIPJ, saldos da equipe e registro das alterações.</p></div>
         <button className="hub-btn primary" onClick={() => setLancar({ membro: '', mes, valor: '', motivo: '' })}><Icon name="plus" />Lançar PIPJ</button></div>
       <div className="hub-note"><b>Estrutura pronta para importação:</b> o sistema de PIPJ que já existe será importado para cá depois. Por enquanto, as abas funcionam com dados fictícios, guardados só neste navegador. As solicitações enviadas pela Área dos membros (neste mesmo navegador) aparecem em Aprovação.</div>
       <div className="hub-tabs"><Tab k="visao" n="Visão geral" /><Tab k="aprov" n="Aprovação" c={pend.length} /><Tab k="ger" n="Gerenciamento" /><Tab k="hist" n="Registros de alterações" /></div>
@@ -49,7 +49,7 @@ export default function Pipj() {
           <div className="hub-kpi" style={{ '--t': '#10b981' }}><span>Total de PIPJ em circulação</span><b>{brl(totalCirc)}</b><em>soma dos saldos da equipe</em></div>
           <div className="hub-kpi" style={{ '--t': '#2a8fbd' }}><span>Limite mensal de aprovação</span><b>{brl(Math.max(0, LIMITE_MENSAL - aprovadoMes))}</b><em>{brl(aprovadoMes)} aprovado de {brl(LIMITE_MENSAL)} em {fmtMes(mes)}</em></div>
           <div className="hub-kpi" style={{ '--t': '#f59e0b' }}><span>Aguardando aprovação</span><b>{pend.length}</b><em>solicitação(ões) dos membros</em></div>
-          <div className="hub-kpi" style={{ '--t': '#7e3ff2' }}><span>Ausências registradas</span><b>{d.ausencias.length}</b><em>enviadas pelos membros</em></div>
+          <div className="hub-kpi" style={{ '--t': '#7e3ff2' }}><span>Aprovadas no mês</span><b>{d.solicitacoes.filter((q) => q.status === 'aprovada' && q.mes === mes).length}</b><em>solicitação(ões)</em></div>
         </div>
         <div className="hub-two">
           <div className="hub-panel pad"><h3>Maiores saldos de PIPJ</h3>{maiores.map((s, i) => <div className="pj-row" key={s.id}><span className="pj-pos">{i + 1}</span><div><b>{s.membro}</b><div className="hub-muted hub-small">{s.nucleo}</div></div><b style={{ color: '#0b8f63' }}>{brl(s.saldo)}</b></div>)}</div>
@@ -64,11 +64,6 @@ export default function Pipj() {
               <tbody>{[...d.solicitacoes].sort((a, b) => (a.status === 'pendente' ? -1 : 1) - (b.status === 'pendente' ? -1 : 1) || b.criadoEm.localeCompare(a.criadoEm)).map((q) => (
                 <tr key={q.id}><td><b>{q.membro}</b></td><td>{fmtMes(q.mes)}</td><td className="r">{brl(q.valor)}</td><td>{q.motivo}{q.motivoRecusa && <div className="hub-muted hub-small">Recusa: {q.motivoRecusa}</div>}</td><td>{fmtHora(q.criadoEm)}</td><td><Selo c={COR[q.status]}>{ROT[q.status]}</Selo></td>
                   <td className="r">{q.status === 'pendente' && <span style={{ display: 'inline-flex', gap: 6 }}><button className="hub-btn sm primary" onClick={() => aprovar(q)}>Aprovar</button><button className="hub-btn sm ghost" onClick={() => setRecusa({ q, motivo: '' })}>Recusar</button></span>}</td></tr>))}</tbody></table></div>)}
-        </div>
-        <div className="hub-panel" style={{ marginTop: 14 }}><div style={{ padding: '16px 20px 0' }}><h3>Ausências registradas pelos membros</h3></div>
-          {d.ausencias.length === 0 ? <div className="hub-empty">Nenhuma ausência registrada.</div> : (
-            <div className="hub-tbl-wrap"><table className="hub-tbl"><thead><tr><th>Membro</th><th>De</th><th>Até</th><th>Motivo</th><th>Registrada em</th></tr></thead>
-              <tbody>{[...d.ausencias].sort((a, b) => b.criadoEm.localeCompare(a.criadoEm)).map((a) => <tr key={a.id}><td><b>{a.membro}</b></td><td>{fmtData(a.inicio)}</td><td>{fmtData(a.fim)}</td><td>{a.motivo}</td><td>{fmtHora(a.criadoEm)}</td></tr>)}</tbody></table></div>)}
         </div>
       </>)}
 

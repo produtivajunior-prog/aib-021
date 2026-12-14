@@ -3,7 +3,7 @@ import { Fragment, useMemo, useState } from 'react';
 import { Icon } from '../../hub/icons.jsx';
 import { COR_NIVEL, LABEL, PROJETOS, STATUS, addDays, agora, brl, diff, faltando, fmtData, fmtDataHora, hojeISO, prazoDe, seed, situacaoPrazo, uid } from './data.js';
 
-const KEY = 'hubvp.reconhecimento.v1';
+const KEY = 'hubvp.reconhecimento.v2';
 const Badge = ({ c, children }) => <span className="hub-badge" style={{ '--c': c }}><i />{children}</span>;
 const AUTOR = 'Diretoria da VP (demo)';
 const VAZIO = { consultor: '', projeto: '', tipo: '', data: hojeISO(), bonificacao: '', valor: '', prazoDias: 45, solicitou: '', dataSolicitacao: '', status: 'aguardando_solicitacao', responsavel: AUTOR, obs: '' };

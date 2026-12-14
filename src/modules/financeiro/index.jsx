@@ -10,7 +10,7 @@ const CATS = ['Projetos', 'Eventos', 'Pessoas e treinamentos', 'Marketing', 'Est
 function gerar() {
   const h = new Date(); const meses = [];
   for (let i = 5; i >= 0; i--) { const d = new Date(h.getFullYear(), h.getMonth() - i, 1); meses.push({ k: `${d.getFullYear()}-${pad(d.getMonth() + 1)}`, nome: `${MES[d.getMonth()]}/${String(d.getFullYear()).slice(2)}` }); }
-  const ent = [18200, 21400, 19800, 24600, 22300, 25100]; const sai = [14900, 16200, 18700, 17300, 19900, 18400];
+  const ent = [10000, 12000, 10000, 15000, 12000, 15000]; const sai = [8000, 9000, 10000, 9000, 11000, 10000];
   const lanc = [];
   meses.forEach((m, i) => {
     const fut = i === 5;
@@ -47,7 +47,7 @@ export default function Financeiro() {
   const [aba, setAba] = useState('dash'); const [ft, setFt] = useState(''); const [fm, setFm] = useState('');
   const { meses, lanc } = useMemo(gerar, []);
   const porMes = meses.map((m) => { const l = lanc.filter((x) => x.data.startsWith(m.k)); return { ...m, e: l.filter((x) => x.tipo === 'entrada').reduce((a, x) => a + x.valor, 0), s: l.filter((x) => x.tipo === 'saida').reduce((a, x) => a + x.valor, 0) }; });
-  const atual = porMes[5]; const saldoIni = 12000;
+  const atual = porMes[5]; const saldoIni = 10000;
   const saldoAtual = saldoIni + lanc.filter((l) => l.real).reduce((a, l) => a + (l.tipo === 'entrada' ? l.valor : -l.valor), 0);
   const cats = CATS.map((c) => ({ c, v: lanc.filter((l) => l.tipo === 'saida' && l.cat === c && l.data.startsWith(meses[5].k)).reduce((a, l) => a + l.valor, 0) }));
   const maxCat = Math.max(...cats.map((x) => x.v), 1);

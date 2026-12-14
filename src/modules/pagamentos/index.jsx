@@ -10,16 +10,16 @@ const TIPOS = ['PAGAMENTO', 'REEMBOLSO'];
 const seed = () => {
   const h = hojeISO(); const c = (titulo, tipo, desc, valor, quem, col) => ({ id: uid(), titulo, tipo, desc, valor, quem, col, data: h });
   return [
-    c('Incoming form answer', 'PAGAMENTO', 'Fornecedor de buffet (1/2)', 1125, 'Carolina Abreu', 'pago'),
-    c('Incoming form answer', 'PAGAMENTO', 'Fornecedor de buffet (2/2)', 1125, 'Carolina Abreu', 'pago'),
-    c('Incoming form answer', 'REEMBOLSO', 'Auxílio-alimentação', 30, 'Rafael Souza', 'recusado'),
-    c('Reembolso Gasolina (Área do Membro)', 'REEMBOLSO', 'Reembolso Gasolina, visita ao cliente', 7.06, 'Thiago Ribeiro', 'lancado'),
-    c('Reembolso Gasolina (Área do Membro)', 'REEMBOLSO', 'Reembolso Gasolina, reunião de prospecção', 9.64, 'Thiago Ribeiro', 'lancado'),
-    c('Incoming form answer', 'PAGAMENTO', 'Material para evento', 210, 'Mariana Duarte', 'aprovado'),
+    c('Incoming form answer', 'PAGAMENTO', 'Fornecedor de buffet (1/2)', 1000, 'Carla Exemplo', 'pago'),
+    c('Incoming form answer', 'PAGAMENTO', 'Fornecedor de buffet (2/2)', 1000, 'Carla Exemplo', 'pago'),
+    c('Incoming form answer', 'REEMBOLSO', 'Auxílio-alimentação', 30, 'Rafael Exemplo', 'recusado'),
+    c('Reembolso Gasolina (Área do Membro)', 'REEMBOLSO', 'Reembolso Gasolina, visita ao cliente', 10, 'Tiago Exemplo', 'lancado'),
+    c('Reembolso Gasolina (Área do Membro)', 'REEMBOLSO', 'Reembolso Gasolina, reunião de prospecção', 20, 'Tiago Exemplo', 'lancado'),
+    c('Incoming form answer', 'PAGAMENTO', 'Material para evento', 200, 'Maria Exemplo', 'aprovado'),
   ];
 };
 export default function Pagamentos() {
-  const [cards, setCards] = useLocal('hubvp.pagamentos.v1', seed);
+  const [cards, setCards] = useLocal('hubvp.pagamentos.v2', seed);
   const [q, setQ] = useState(''); const [ft, setFt] = useState(''); const [ed, setEd] = useState(null); const [arr, setArr] = useState(null); const [aviso, avisar] = useAviso();
   const mover = (id, col) => setCards((p) => p.map((x) => (x.id === id ? { ...x, col } : x)));
   const vis = cards.filter((x) => (!ft || x.tipo === ft) && (!q || `${x.titulo} ${x.desc} ${x.quem}`.toLowerCase().includes(q.toLowerCase())));

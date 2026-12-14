@@ -8,7 +8,7 @@
 import { lazy } from 'react';
 
 export const GRUPOS = [
-  { id: 'gestao', nome: 'Gestão financeira e de pessoas', desc: 'PIPJ, pagamentos, gasolina, alocações, financeiro e reconhecimento' },
+  { id: 'gestao', nome: 'Gestão financeira e de pessoas', desc: 'PIPJ, pagamentos, gasolina, ausências, financeiro e reconhecimento' },
   { id: 'estrategia', nome: 'Estratégia e memória', desc: 'Planejamento da gestão e histórico institucional' },
   { id: 'referencias', nome: 'Acessos e processos', desc: 'Links das ferramentas e documentação dos processos da VP' },
 ];
@@ -23,9 +23,9 @@ export const MODULES = [
   { id: 'gasolina', path: 'gasolina', grupo: 'gestao', cor: '#f97316', nome: 'Gestão de Gasolina', icon: 'fuel', selo: 'mvp', status: 'ativo',
     desc: 'Reembolsos de gasolina dos membros e a situação de cada um.',
     component: lazy(() => import('../modules/gasolina/index.jsx')) },
-  { id: 'alocacoes', path: 'alocacoes', grupo: 'gestao', cor: '#6366f1', nome: 'Gestão de Alocações', icon: 'folder', selo: 'mvp', status: 'ativo',
-    desc: 'Quem está alocado em cada projeto e quanto do tempo de cada membro está comprometido.',
-    component: lazy(() => import('../modules/alocacoes/index.jsx')) },
+  { id: 'ausencias', path: 'ausencias', grupo: 'gestao', cor: '#6366f1', nome: 'Gestão de Ausências', icon: 'shield', selo: 'mvp', status: 'ativo',
+    desc: 'Ausências registradas pelos membros e as registradas pela VP.',
+    component: lazy(() => import('../modules/ausencias/index.jsx')) },
   { id: 'financeiro', path: 'financeiro', grupo: 'gestao', cor: '#2a8fbd', nome: 'Acompanhamento Financeiro', icon: 'wallet', selo: 'mvp', status: 'ativo',
     desc: 'Dashboard, fluxo financeiro, planejamento financeiro e orçamento de eventos.',
     component: lazy(() => import('../modules/financeiro/index.jsx')) },

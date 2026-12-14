@@ -4,9 +4,9 @@ import { Campo, Janela, Selo, useAviso } from '../../hub/ui.jsx';
 import { useLocal, brl, fmtData, hojeISO, mesAtual, uid } from '../../hub/useLocal.js';
 
 const ST = { pendente: ['Aguardando', '#f59e0b'], aprovado: ['Aprovado', '#2a8fbd'], pago: ['Pago', '#10b981'], recusado: ['Recusado', '#ef4444'] };
-const seed = () => { const h = hojeISO(); const r = (membro, destino, valor, status, dd) => ({ id: uid(), membro, destino, valor, status, data: dd || h }); return [r('Thiago Ribeiro', 'Visita ao cliente', 7.06, 'pendente'), r('Thiago Ribeiro', 'Reunião de prospecção', 9.64, 'pendente'), r('Mariana Duarte', 'Evento do cliente', 42.5, 'aprovado'), r('Carlos Eduardo Nunes', 'Visita ao cliente', 28, 'pago'), r('Rafael Souza', 'Reunião presencial', 15.3, 'recusado')]; };
+const seed = () => { const h = hojeISO(); const r = (membro, destino, valor, status, dd) => ({ id: uid(), membro, destino, valor, status, data: dd || h }); return [r('Tiago Exemplo', 'Visita ao cliente', 10, 'pendente'), r('Tiago Exemplo', 'Reunião de prospecção', 20, 'pendente'), r('Maria Exemplo', 'Evento do cliente', 50, 'aprovado'), r('Carlos Exemplo', 'Visita ao cliente', 30, 'pago'), r('Rafael Exemplo', 'Reunião presencial', 20, 'recusado')]; };
 export default function Gasolina() {
-  const [l, setL] = useLocal('hubvp.gasolina.v1', seed); const [fs, setFs] = useState(''); const [ed, setEd] = useState(null); const [aviso, avisar] = useAviso();
+  const [l, setL] = useLocal('hubvp.gasolina.v2', seed); const [fs, setFs] = useState(''); const [ed, setEd] = useState(null); const [aviso, avisar] = useAviso();
   const mes = mesAtual(); const doMes = l.filter((x) => x.data.startsWith(mes));
   const set = (id, status) => { setL((p) => p.map((x) => (x.id === id ? { ...x, status } : x))); avisar('Situação atualizada'); };
   const salvar = () => { if (!ed.membro.trim() || !ed.destino.trim() || !(Number(ed.valor) > 0)) return setEd({ ...ed, erro: 'Preencha membro, destino e valor maior que zero.' }); setL((p) => [{ id: uid(), membro: ed.membro.trim(), destino: ed.destino.trim(), valor: Number(ed.valor), status: 'pendente', data: ed.data }, ...p]); setEd(null); avisar('Registro criado'); };
