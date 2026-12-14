@@ -1,4 +1,11 @@
-# Hub Produtiva Jr. · Módulo Estratégia (MVP)
+# Hub da VP · Produtiva Jr.
+
+Ambiente que reúne os módulos da Vice-Presidência. Estrutura e regras em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
+
+- **Planejamento Estratégico** — ativo (MVP navegável)
+- **Memória Institucional** — reservado, ainda não desenvolvido
+
+## Planejamento Estratégico (MVP)
 
 Protótipo navegável do módulo de Planejamento e Acompanhamento Estratégico (Constelação, Planejamento Estratégico e Meu Núcleo).
 Todos os dados são **demonstrativos**. Perfis (Diretoria autorizada / Membro de núcleo) são simulados, sem autenticação real.

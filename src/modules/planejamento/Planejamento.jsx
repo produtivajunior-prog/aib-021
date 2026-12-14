@@ -293,7 +293,7 @@ function FocosView() {
       </Card>
 
       {pend.length > 0 && (
-        <div className="callout" style={{ background: '#2a200a', borderColor: '#7a5a12', color: '#fde68a' }}>
+        <div className="callout warn">
           ○ <b>{pend.length} meta(s) aguardando definição no planejamento.</b> {isDir ? 'Clique para definir:' : 'A diretoria define as metas do ciclo:'}
           <div className="pend-list">{pend.map((i) => <button key={i.id} className="chip" onClick={() => isDir && A.editarMeta(i)}>{i.nome}</button>)}</div>
         </div>

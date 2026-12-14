@@ -1,22 +1,22 @@
 // Dados DEMONSTRATIVOS — nada aqui é resultado real nem meta oficial.
 
 export const STATUS = {
-  nao_iniciado: { label: 'Não iniciado', color: '#7c88a8' },
-  em_andamento: { label: 'Em andamento', color: '#38bdf8' },
+  nao_iniciado: { label: 'Não iniciado', color: '#8a94a6' },
+  em_andamento: { label: 'Em andamento', color: '#2a8fbd' },
   em_risco: { label: 'Em risco', color: '#ef4444' },
-  concluido: { label: 'Concluído', color: '#34d399' },
+  concluido: { label: 'Concluído', color: '#10b981' },
 };
 export const STATUS_ACAO = {
-  nao_iniciada: { label: 'Não iniciada', color: '#7c88a8' },
-  em_andamento: { label: 'Em andamento', color: '#38bdf8' },
-  concluida: { label: 'Concluída', color: '#34d399' },
+  nao_iniciada: { label: 'Não iniciada', color: '#8a94a6' },
+  em_andamento: { label: 'Em andamento', color: '#2a8fbd' },
+  concluida: { label: 'Concluída', color: '#10b981' },
 };
 export const STATUS_PROPOSTA = {
-  enviada: { label: 'Enviada', color: '#7c88a8' },
+  enviada: { label: 'Enviada', color: '#8a94a6' },
   em_analise: { label: 'Em análise', color: '#f59e0b' },
-  aprovada: { label: 'Aprovada', color: '#34d399' },
+  aprovada: { label: 'Aprovada', color: '#10b981' },
   nao_aprovada: { label: 'Não aprovada', color: '#ef4444' },
-  incorporada: { label: 'Incorporada ao planejamento', color: '#38bdf8' },
+  incorporada: { label: 'Incorporada ao planejamento', color: '#2a8fbd' },
 };
 export const EIXOS = [
   'Cliente e Entrega',

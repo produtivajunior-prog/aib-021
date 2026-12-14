@@ -1,0 +1,90 @@
+/* ============================================================
+   IDENTIDADE VISUAL DO HUB DA VP
+   Referência: sistema de planejamento financeiro da Produtiva Jr.
+   Todos os módulos usam estes tokens; nenhum módulo define identidade própria.
+   ============================================================ */
+:root {
+  /* superfícies */
+  --bg: #f4f6f9;
+  --panel: #ffffff;
+  --panel2: #f7f9fb;
+  --line: #e6eaf0;
+  --line2: #d5dce6;
+  /* texto */
+  --text: #1c2430;
+  --muted: #6b7686;
+  /* destaque (azul-turquesa do item ativo do menu) e cores de dados */
+  --accent: #2a8fbd;
+  --accent-strong: #1d7aa6;
+  --green: #10b981;
+  --red: #ef4444;
+  --amber: #f59e0b;
+  /* menu lateral */
+  --side: #45474b;
+  --side-hover: #505358;
+  --side-active: #54575c;
+  --side-text: #e6e8eb;
+  --side-muted: #9aa0a8;
+  --side-accent: #5bb6e8;
+  /* forma */
+  --radius: 16px;
+  --shadow: 0 1px 2px rgba(20, 30, 50, .04), 0 4px 14px rgba(20, 30, 50, .04);
+  --font: 'Outfit', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body, #root { min-height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.45; }
+button { font-family: inherit; }
+
+/* estrutura: menu lateral + área principal */
+.hub { display: flex; min-height: 100vh; }
+.hub-side { width: 264px; flex: none; background: var(--side); color: var(--side-text); position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; }
+.hub-brand { display: flex; align-items: center; gap: 12px; padding: 22px 22px 20px; border-bottom: 1px solid rgba(255, 255, 255, .08); cursor: pointer; }
+.hub-brand .mark { width: 34px; height: 34px; flex: none; }
+.hub-brand b { display: block; font-size: 15px; letter-spacing: .14em; font-weight: 500; line-height: 1.1; }
+.hub-brand small { display: block; font-size: 9px; letter-spacing: .5em; color: var(--side-muted); margin-top: 3px; }
+.hub-nav { padding: 20px 10px; display: flex; flex-direction: column; gap: 4px; overflow: auto; flex: 1; }
+.hub-label { font-size: 12px; letter-spacing: .12em; color: var(--side-muted); padding: 0 12px 8px; text-transform: uppercase; }
+.hub-label.sp { margin-top: 18px; }
+.hub-item { display: flex; align-items: center; gap: 14px; padding: 11px 12px; border-radius: 10px; color: var(--side-text); text-decoration: none; font-size: 15px; background: none; border: 0; width: 100%; text-align: left; cursor: pointer; }
+.hub-item:hover { background: var(--side-hover); }
+.hub-item.on { background: var(--side-active); color: var(--side-accent); }
+.hub-item svg { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.hub-item .soon { margin-left: auto; font-size: 10px; letter-spacing: .04em; color: var(--side-muted); border: 1px solid rgba(255, 255, 255, .18); padding: 1px 7px; border-radius: 99px; white-space: nowrap; }
+.hub-foot { padding: 14px 22px; border-top: 1px solid rgba(255, 255, 255, .08); font-size: 11.5px; color: var(--side-muted); }
+
+.hub-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.hub-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 32px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+.crumb { color: var(--muted); font-size: 13.5px; display: flex; gap: 8px; align-items: center; }
+.crumb a { color: var(--muted); text-decoration: none; }
+.crumb a:hover { color: var(--accent); }
+.crumb b { color: var(--text); font-weight: 500; }
+.hub-chip { font-size: 12px; color: var(--muted); border: 1px solid var(--line2); padding: 3px 10px; border-radius: 99px; }
+.hub-content { padding: 26px 32px 70px; max-width: 1480px; width: 100%; margin: 0 auto; }
+
+/* peças compartilhadas (usadas pelas páginas do Hub e disponíveis para novos módulos) */
+.hub-title { font-size: 26px; font-weight: 600; margin: 0; }
+.hub-sub { color: var(--muted); margin: 4px 0 0; }
+.hub-sec-h { display: flex; justify-content: space-between; align-items: baseline; margin: 28px 0 12px; gap: 12px; }
+.hub-sec-h h2 { font-size: 20px; font-weight: 600; margin: 0; }
+.hub-sec-h span { color: var(--muted); font-size: 13px; }
+.hub-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.hub-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+.hub-card .top { display: flex; justify-content: space-between; align-items: flex-start; color: var(--muted); }
+.hub-card .top svg { width: 22px; height: 22px; stroke: var(--accent); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.hub-card h3 { margin: 0; font-size: 22px; font-weight: 600; }
+.hub-card p { margin: 0; color: var(--muted); }
+.hub-card.mod { cursor: pointer; transition: .15s; }
+.hub-card.mod:hover { border-color: var(--accent); transform: translateY(-2px); }
+.hub-card .cta { margin-top: auto; padding-top: 6px; color: var(--accent); font-weight: 500; }
+.hub-pill { font-size: 11.5px; padding: 3px 10px; border-radius: 99px; font-weight: 500; }
+.hub-pill.ok { color: #0b7a56; background: #e3f7ef; }
+.hub-pill.soon { color: #92600a; background: #fff3d6; }
+
+@media (max-width: 900px) {
+  .hub { flex-direction: column; }
+  .hub-side { width: 100%; height: auto; position: static; }
+  .hub-nav { flex-direction: row; flex-wrap: wrap; padding: 10px; }
+  .hub-label, .hub-foot { display: none; }
+  .hub-top, .hub-content { padding-left: 16px; padding-right: 16px; }
+}

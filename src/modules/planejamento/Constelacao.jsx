@@ -3,6 +3,7 @@ import { useApp, STATUS, NIVEL, fmtNum } from './store.jsx';
 import { StatusBadge, Sinal, StackBar } from './ui.jsx';
 
 const W = 1000, H = 600, CX = 500, CY = 300;
+const ACC = '#2a8fbd'; // cor de destaque do Hub
 
 export default function Constelacao() {
   const { s, perfil, isDir, canSee, setTab, setSel, toastMsg, nucleoNome, saude, indicadores } = useApp();
@@ -52,7 +53,7 @@ export default function Constelacao() {
         <div title="Núcleos fora do previsto"><span className="tri">▲</span><b>{nv('fora')}</b></div>
         <div title="Núcleos em atenção"><span className="dot" style={{ color: NIVEL.atencao.color }}>●</span><b>{nv('atencao')}</b></div>
         <div title="Núcleos no ritmo"><span className="dot" style={{ color: NIVEL.ok.color }}>✓</span><b>{nv('ok')}</b></div>
-        <div title="Metas a definir"><span className="dot" style={{ color: '#7c88a8' }}>○</span><b>{metasPend}</b></div>
+        <div title="Metas a definir"><span className="dot" style={{ color: '#8a94a6' }}>○</span><b>{metasPend}</b></div>
         <small>{isDir ? 'núcleos por sinal' : 'seu núcleo'}</small>
       </aside>
 
@@ -63,7 +64,7 @@ export default function Constelacao() {
             <p className="muted">Gestão 2026 · Ciclo estratégico demonstrativo · {isDir ? 'Visão geral da diretoria' : 'Visão resumida do membro'}</p>
           </div>
           <div className="legend-row">
-            <span><i className="lg" style={{ background: '#fff' }} /> Objetivo institucional</span>
+            <span><i className="lg" style={{ background: '#fff', border: '2px solid #64748b' }} /> Objetivo institucional</span>
             <span><i className="lg ring" /> Núcleo</span>
             <span><i className="lg dash" /> Iniciativa conjunta</span>
             <span><i className="lg" style={{ background: NIVEL.ok.color }} /> No ritmo</span>
@@ -75,16 +76,16 @@ export default function Constelacao() {
         <div className="sky">
           <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet">
             <defs>
-              <radialGradient id="glow"><stop offset="0%" stopColor="#22d3ee" stopOpacity=".55" /><stop offset="100%" stopColor="#22d3ee" stopOpacity="0" /></radialGradient>
+              <radialGradient id="glow"><stop offset="0%" stopColor={ACC} stopOpacity=".35" /><stop offset="100%" stopColor={ACC} stopOpacity="0" /></radialGradient>
             </defs>
-            {stars.map((st, i) => <circle key={i} cx={st.x} cy={st.y} r={st.r} fill="#cfe9ff" opacity={st.o} />)}
+            {stars.map((st, i) => <circle key={i} cx={st.x} cy={st.y} r={st.r} fill="#94a3b8" opacity={st.o * 0.45} />)}
 
             {/* ligações objetivo -> núcleos */}
             {s.objetivos.map((o) => o.nucleos.map((nid) => pos.nuc[nid] && (
               <line key={o.id + nid} x1={pos.obj[o.id].x} y1={pos.obj[o.id].y} x2={pos.nuc[nid].x} y2={pos.nuc[nid].y}
-                stroke="#5b7bb8" strokeOpacity={hover?.t === 'o' && hover.id === o.id ? 0.9 : hover?.t === 'n' && hover.id === nid ? 0.8 : 0.22} strokeWidth={hover?.id === o.id || hover?.id === nid ? 1.6 : 0.8} />
+                stroke="#8fa3bf" strokeOpacity={hover?.t === 'o' && hover.id === o.id ? 0.9 : hover?.t === 'n' && hover.id === nid ? 0.8 : 0.22} strokeWidth={hover?.id === o.id || hover?.id === nid ? 1.6 : 0.8} />
             )))}
-            {s.objetivos.map((o) => <line key={'c' + o.id} x1={CX} y1={CY} x2={pos.obj[o.id].x} y2={pos.obj[o.id].y} stroke="#22d3ee" strokeOpacity=".3" />)}
+            {s.objetivos.map((o) => <line key={'c' + o.id} x1={CX} y1={CY} x2={pos.obj[o.id].x} y2={pos.obj[o.id].y} stroke={ACC} strokeOpacity=".35" />)}
 
             {/* iniciativas conjuntas */}
             {joint.map((it) => {
@@ -92,14 +93,14 @@ export default function Constelacao() {
               return ids.slice(1).map((id, k) => {
                 const a = pos.nuc[ids[k]], b = pos.nuc[id];
                 const mx = (a.x + b.x) / 2 + (CX - (a.x + b.x) / 2) * 0.45, my = (a.y + b.y) / 2 + (CY - (a.y + b.y) / 2) * 0.45;
-                return <path key={it.id + id} d={`M${a.x},${a.y} Q${mx},${my} ${b.x},${b.y}`} fill="none" stroke="#f0abfc" strokeDasharray="5 5"
+                return <path key={it.id + id} d={`M${a.x},${a.y} Q${mx},${my} ${b.x},${b.y}`} fill="none" stroke="#a855f7" strokeDasharray="5 5"
                   strokeWidth={iniHover === it.id ? 2.4 : 1.2} strokeOpacity={iniHover && iniHover !== it.id ? 0.15 : 0.75} />;
               });
             })}
 
             {/* centro */}
             <circle cx={CX} cy={CY} r="70" fill="url(#glow)" />
-            <circle cx={CX} cy={CY} r="9" fill="#22d3ee" />
+            <circle cx={CX} cy={CY} r="9" fill={ACC} />
             <text x={CX} y={CY + 28} textAnchor="middle" className="svg-t strong">Estratégia da Produtiva Jr.</text>
 
             {/* objetivos */}
@@ -126,12 +127,12 @@ export default function Constelacao() {
                     const f = sd.total ? sd.noRitmo / sd.total : 0;
                     return (<>
                       <circle cx={p.x} cy={p.y} r="42" fill={col} opacity=".12" />
-                      <circle cx={p.x} cy={p.y} r={R} fill="none" stroke="#1c2b4f" strokeWidth="5" />
+                      <circle cx={p.x} cy={p.y} r={R} fill="none" stroke="#e2e8f0" strokeWidth="5" />
                       <circle cx={p.x} cy={p.y} r={R} fill="none" stroke={col} strokeWidth="5" strokeLinecap="round" strokeDasharray={`${C * f} ${C}`} transform={`rotate(-90 ${p.x} ${p.y})`} />
                     </>);
                   })()}
-                  <circle cx={p.x} cy={p.y} r="28" fill="#0b1630" stroke={own ? '#22d3ee' : '#3a4a72'} strokeWidth={own ? 1.2 : 1} />
-                  {!isDir && own && <circle cx={p.x} cy={p.y} r="48" fill="none" stroke="#22d3ee" strokeOpacity=".4" strokeDasharray="3 4" />}
+                  <circle cx={p.x} cy={p.y} r="28" fill="#fff" stroke={own ? ACC : '#cbd5e1'} strokeWidth={own ? 1.2 : 1} />
+                  {!isDir && own && <circle cx={p.x} cy={p.y} r="48" fill="none" stroke={ACC} strokeOpacity=".5" strokeDasharray="3 4" />}
                   <text x={p.x} y={p.y + 4} textAnchor="middle" className="svg-t sig">{n.sigla}</text>
                   <text x={p.x} y={p.y + 58} textAnchor="middle" className="svg-t nuc">{n.nome}</text>
                   {!own && <text x={p.x} y={p.y - 38} textAnchor="middle" className="svg-t">🔒</text>}

@@ -3,7 +3,9 @@ import { seed, EIXOS, FREQUENCIAS, STATUS, STATUS_ACAO, STATUS_PROPOSTA } from '
 
 const Ctx = createContext(null);
 export const useApp = () => useContext(Ctx);
-const KEY = 'hub-estrategia-demo-v2';
+// Dados do módulo ficam isolados na chave própria (um futuro módulo terá a sua). Lê a chave antiga uma vez, para não perder nada.
+const KEY = 'hubvp.planejamento.v1';
+const OLD_KEY = 'hub-estrategia-demo-v2';
 export const uid = (p) => p + Math.random().toString(36).slice(2, 8);
 
 export const fmtDate = (d) => (d ? d.split('-').reverse().join('/') : '—');
@@ -39,7 +41,7 @@ export function pct(i) {
 
 export function AppProvider({ children }) {
   const [s, setS] = useState(() => {
-    try { const r = localStorage.getItem(KEY); if (r) return JSON.parse(r); } catch {}
+    try { const r = localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY); if (r) return JSON.parse(r); } catch {}
     return seed();
   });
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} }, [s]);
