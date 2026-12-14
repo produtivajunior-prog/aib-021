@@ -7,7 +7,7 @@ Ambiente que reúne os módulos da Vice-Presidência. Estrutura e regras em [`do
 
 ## Planejamento Estratégico (MVP)
 
-Protótipo navegável do módulo de Planejamento e Acompanhamento Estratégico (Constelação, Planejamento Estratégico e Meu Núcleo).
+Protótipo navegável do módulo de Planejamento e Acompanhamento Estratégico (visão simples de objetivos, metas e pendências de decisão de todos os núcleos).
 Todos os dados são **demonstrativos**. Perfis (Diretoria autorizada / Membro de núcleo) são simulados, sem autenticação real.
 
 ```bash

@@ -21,7 +21,7 @@ export const MODULES = [
     desc: 'Quem foi reconhecido, quem solicitou a bonificação e os prazos para solicitar.',
     component: lazy(() => import('../modules/reconhecimento/index.jsx')) },
   { id: 'planejamento', path: 'planejamento', grupo: 'estrategia', cor: '#7e3ff2', nome: 'Planejamento Estratégico', icon: 'target', status: 'ativo',
-    desc: 'Objetivos institucionais, focos e metas dos núcleos, iniciativas conjuntas e a Constelação.',
+    desc: 'Objetivos, metas e focos de todos os núcleos, iniciativas conjuntas e o que falta ser decidido.',
     component: lazy(() => import('../modules/planejamento/index.jsx')) },
   { id: 'memoria', path: 'memoria', grupo: 'estrategia', cor: '#10b981', nome: 'Memória Institucional', icon: 'archive', status: 'ativo',
     desc: 'Projetos (RAF e jantar), engajamento dos núcleos, pendências e decisões.',

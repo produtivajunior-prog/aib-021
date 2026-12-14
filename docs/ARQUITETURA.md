@@ -14,7 +14,7 @@ src/
     planejamento/               módulo Planejamento Estratégico (preservado)
       index.jsx                 entrada do módulo (cabeçalho, abas, perfis demo)
       store.jsx, data.js        estado e dados DO MÓDULO (chave localStorage própria)
-      Constelacao / Planejamento / MeuNucleo / ui .jsx
+      Planejamento / ui .jsx
       planejamento.css          estilos restritos a .pe-root; usam os tokens do Hub
     memoria/                    (a criar) Memória Institucional
 ```

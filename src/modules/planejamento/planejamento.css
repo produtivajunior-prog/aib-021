@@ -227,3 +227,5 @@
     .sky { height: auto; min-height: 400px; overflow: auto; }
   }
 }
+
+.pe-root .falta { margin-bottom: 16px; } .pe-root .falta h4 { margin: 0 0 10px; } .pe-root .falta .pend-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }

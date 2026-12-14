@@ -47,7 +47,6 @@ export function AppProvider({ children }) {
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} }, [s]);
 
   const [perfil, setPerfil] = useState({ tipo: 'diretoria', nucleoId: 'gp' });
-  const [tab, setTab] = useState('constelacao');
   const [sel, setSelState] = useState({ objetivoId: null, iniciativaId: null, nucleoId: 'gp', sub: 'objetivos' });
   const setSel = (p) => setSelState((o) => ({ ...o, ...p }));
   const [modal, setModal] = useState(null);
@@ -344,7 +343,7 @@ export function AppProvider({ children }) {
   };
 
   const saude = (nid) => saudeNucleo(indicadores, nid);
-  const value = { saude, s, indicadores, setS, perfil, setPerfil, tab, setTab, sel, setSel, isDir, canSee, nucleoNome, add, patch, remove, reset, A, modal, close, toast, toastMsg };
+  const value = { saude, s, indicadores, setS, perfil, setPerfil, sel, setSel, isDir, canSee, nucleoNome, add, patch, remove, reset, A, modal, close, toast, toastMsg };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

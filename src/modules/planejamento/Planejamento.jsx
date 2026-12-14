@@ -281,13 +281,13 @@ function FocosView() {
   return (
     <>
       <Card className="howto">
-        <h3>Como funciona: do foco fixo até o sinal na Constelação</h3>
+        <h3>Como funciona: do foco fixo até o acompanhamento da meta</h3>
         <p className="muted small">Os <b>focos</b> são permanentes: acompanham o núcleo em toda gestão. O que muda a cada ciclo é a <b>meta</b>, e ela é definida aqui, no planejamento.</p>
         <div className="steps">
           <div className="step"><div className="n">1</div><b>Foco permanente</b><p>Área de atenção fixa do núcleo. Já vem cadastrada. Ex.: CS → Atenção ao cliente.</p></div>
           <div className="step"><div className="n">2</div><b>Indicador</b><p>O que será medido para saber se o foco vai bem. Ex.: Projetos pausados.</p></div>
           <div className="step hl"><div className="n">3</div><b>Meta do ciclo (a definir)</b><p>Valor que a gestão quer alcançar. Enquanto vazia, aparece “meta a definir”. Ex.: baixar de 6 para 1.</p></div>
-          <div className="step"><div className="n">4</div><b>Acompanhamento e sinal</b><p>O núcleo atualiza o resultado. A barra e o sinal (verde, amarelo, vermelho) aparecem na Constelação.</p></div>
+          <div className="step"><div className="n">4</div><b>Acompanhamento e sinal</b><p>O núcleo atualiza o resultado. A barra e o sinal (verde, amarelo, vermelho) aparecem junto do indicador.</p></div>
         </div>
         <div className="example">Exemplo: <b>CS</b> › foco <b>Atenção ao cliente</b> › indicador <b>Projetos pausados</b> › meta <b>1</b> (partindo de 6) › resultado atual <b>4</b> › <span style={{ color: '#fca5a5' }}>sinal: em risco</span></div>
       </Card>
@@ -331,14 +331,34 @@ function FocosView() {
   );
 }
 
+// Quadro simples do que ainda precisa ser decidido (lê os mesmos dados do planejamento, sem duplicar nada)
+function FaltaDecidir() {
+  const { s, indicadores, A, setSel, nucleoNome } = useApp();
+  const metas = indicadores.filter((i) => semMeta(i));
+  const props = s.propostas.filter((p) => p.status === 'enviada' || p.status === 'em_analise');
+  const semContrib = s.objetivos.flatMap((o) => o.nucleos.filter((n) => !s.contribs.some((c) => c.objetivoId === o.id && c.nucleoId === n)).map((n) => ({ o, n })));
+  if (!metas.length && !props.length && !semContrib.length) return null;
+  return (
+    <Card className="falta">
+      <h4>O que falta ser decidido</h4>
+      <div className="grid-cards tight">
+        <div><b>{metas.length}</b> meta(s) a definir
+          <div className="pend-list">{metas.slice(0, 8).map((i) => <button key={i.id} className="chip" onClick={() => A.editarMeta(i)}>{nucleoNome(i.nucleoId)} · {i.nome}</button>)}{metas.length > 8 && <span className="muted small">e mais {metas.length - 8}…</span>}</div></div>
+        <div><b>{props.length}</b> proposta(s) aguardando análise
+          <div className="pend-list">{props.map((p) => <button key={p.id} className="chip" onClick={() => setSel({ sub: 'propostas' })}>{p.nome}</button>)}</div></div>
+        <div><b>{semContrib.length}</b> núcleo(s) sem contribuição definida
+          <div className="pend-list">{semContrib.slice(0, 6).map(({ o, n }) => <button key={o.id + n} className="chip" onClick={() => setSel({ sub: 'objetivos', objetivoId: o.id })}>{nucleoNome(n)} · {o.nome}</button>)}</div></div>
+      </div>
+    </Card>
+  );
+}
+
 export default function Planejamento() {
   const { sel, setSel, isDir } = useApp();
   const subs = [['objetivos', 'Objetivos institucionais'], ['focos', 'Focos dos núcleos'], ['iniciativas', 'Iniciativas conjuntas'], ['propostas', 'Propostas Bottom-up']];
   return (
     <div className="page">
-      <div className="page-h">
-        <div><h2>Planejamento Estratégico</h2><p className="muted">{isDir ? 'Objetivos institucionais, desdobramento nos núcleos e propostas.' : 'Objetivos institucionais e as contribuições do seu núcleo.'}</p></div>
-      </div>
+      <FaltaDecidir />
       <div className="subtabs">
         {subs.map(([k, l]) => <button key={k} className={sel.sub === k ? 'on' : ''} onClick={() => setSel({ sub: k, objetivoId: null, iniciativaId: null })}>{l}</button>)}
       </div>
