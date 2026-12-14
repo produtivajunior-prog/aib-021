@@ -1,5 +1,5 @@
 import { STATUS } from './constants.js';
-import { brl, statusRotulo, atrasado } from './logic.js';
+import { brl, atrasado } from './logic.js';
 
 export const Card = ({ children, className = '', ...r }) => <div className={'mi-card ' + className} {...r}>{children}</div>;
 export const Btn = ({ children, variant = '', ...r }) => <button className={'mi-btn ' + variant} {...r}>{children}</button>;
@@ -25,12 +25,10 @@ export function Kpi({ label, value, hint, tone, onClick }) {
 export function StatusBadge({ r, hoje, small }) {
   const late = hoje && atrasado(r, hoje);
   const c = late ? '#ef4444' : STATUS[r.status]?.color || '#6b7686';
-  return <span className={'mi-badge' + (small ? ' sm' : '')} style={{ '--c': c }}><i />{late ? 'Atrasado' : statusRotulo(r)}</span>;
+  const txt = late ? (r.tipo === 'reconhecimento' ? 'Prazo vencido' : 'Atrasado') : STATUS[r.status]?.label || r.status;
+  return <span className={'mi-badge' + (small ? ' sm' : '')} style={{ '--c': c }}><i />{txt}</span>;
 }
 export const Pill = ({ children, color = '#6b7686' }) => <span className="mi-badge sm" style={{ '--c': color }}>{children}</span>;
-export const OrigemBadge = ({ r }) => (r.origem === 'importado'
-  ? <span className="mi-tag imp" title={r.fonte}>⇩ Importado · {r.refExterna}</span>
-  : <span className="mi-tag">✎ Manual</span>);
 
 export function Filtro({ label, value, onChange, options, all = 'Todos' }) {
   return (
@@ -44,8 +42,8 @@ export function Filtro({ label, value, onChange, options, all = 'Todos' }) {
 }
 
 // Gráfico de barras agrupadas simples (SVG). valores null = sem informação (não vira zero).
-export function BarChart({ labels, series, money = true, height = 230 }) {
-  const W = 760; const H = height; const L = 62; const B = 30; const T = 12;
+export function BarChart({ labels, series, money = true, height = 230, compact = false }) {
+  const W = compact ? 480 : 760; const H = height; const L = 62; const B = 30; const T = 12;
   const all = series.flatMap((s) => s.values).filter((v) => v !== null && v !== undefined);
   const max = Math.max(1, ...all);
   const step = Math.pow(10, Math.floor(Math.log10(max))); const top = Math.ceil(max / step) * step; // teto "redondo"

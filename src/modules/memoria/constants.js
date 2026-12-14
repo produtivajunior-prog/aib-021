@@ -1,14 +1,5 @@
 // Constantes do módulo Memória Institucional (independentes do Planejamento Estratégico).
-// Tudo aqui é demonstrativo/editável no futuro.
-
-export const STATUS = {
-  pendente_info: { label: 'Pendente de informação', color: '#b45309' },
-  previsto: { label: 'Previsto', color: '#6b7686' },
-  aguardando: { label: 'Aguardando', color: '#2a8fbd' },
-  em_acompanhamento: { label: 'Em acompanhamento', color: '#7e3ff2' },
-  concluido: { label: 'Concluído', color: '#10b981' },
-  cancelado: { label: 'Cancelado', color: '#9aa3b2' },
-};
+// Este módulo guarda ACONTECIMENTOS e histórico. Não duplica controles financeiros existentes.
 
 export const NUCLEOS = [
   { id: 'pres', nome: 'Presidência' },
@@ -20,78 +11,91 @@ export const NUCLEOS = [
 ];
 
 export const PROJETOS = [
-  { id: 'p1', nome: 'Projeto Aurora', cliente: 'Cliente A (fictício)', nucleoId: 'proj', situacao: 'Encerrado' },
-  { id: 'p2', nome: 'Projeto Beta', cliente: 'Cliente B (fictício)', nucleoId: 'proj', situacao: 'Em andamento' },
-  { id: 'p3', nome: 'Projeto Cedro', cliente: 'Cliente C (fictício)', nucleoId: 'proj', situacao: 'Em andamento' },
-  { id: 'p4', nome: 'Projeto Delta', cliente: 'Cliente D (fictício)', nucleoId: 'proj', situacao: 'Encerrado (gestão anterior)' },
+  { id: 'p1', nome: 'Projeto Aurora', cliente: 'Cliente A (fictício)', situacao: 'Encerrado', nucleoId: 'proj' },
+  { id: 'p2', nome: 'Projeto Beta', cliente: 'Cliente B (fictício)', situacao: 'Em andamento', nucleoId: 'proj' },
+  { id: 'p3', nome: 'Projeto Cedro', cliente: 'Cliente C (fictício)', situacao: 'Em andamento', nucleoId: 'proj' },
+  { id: 'p4', nome: 'Projeto Delta', cliente: 'Cliente D (fictício)', situacao: 'Encerrado (gestão anterior)', nucleoId: 'proj' },
+  { id: 'p5', nome: 'Projeto Épsilon', cliente: 'Cliente E (fictício)', situacao: 'Em andamento', nucleoId: 'proj' },
+  { id: 'p6', nome: 'Projeto Fênix', cliente: 'Cliente F (fictício)', situacao: 'Em andamento', nucleoId: 'proj' },
 ];
 
 export const MODALIDADES = ['Pix', 'Caju', 'Reembolso'];
 
-// Campos que podem aparecer nos formulários (variam conforme o tipo de acontecimento)
+export const CATS = [
+  { id: 'proj', nome: 'Projetos e acontecimentos', curto: 'Projetos', cor: '#10b981', desc: 'RAF, jantar de finalização e reconhecimento de consultores' },
+  { id: 'eng', nome: 'Engajamento dos núcleos', curto: 'Engajamento', cor: '#7e3ff2', desc: 'Histórico de solicitações por núcleo e por mês' },
+  { id: 'pend', nome: 'Pendências institucionais', curto: 'Pendências', cor: '#f59e0b', desc: 'Assuntos que precisam de atenção, responsável e próxima ação' },
+  { id: 'dec', nome: 'Decisões e acontecimentos', curto: 'Decisões', cor: '#2a8fbd', desc: 'Decisões, acordos e informações que não podem se perder' },
+];
+
+export const STATUS = {
+  previsto: { label: 'Previsto', color: '#6b7686' },
+  realizado: { label: 'Realizado', color: '#10b981' },
+  adiado: { label: 'Adiado', color: '#f59e0b' },
+  cancelado: { label: 'Cancelado', color: '#9aa3b2' },
+  sem_bonificacao: { label: 'Sem bonificação', color: '#9aa3b2' },
+  aguardando_solicitacao: { label: 'Aguardando solicitação', color: '#f59e0b' },
+  solicitada: { label: 'Solicitada', color: '#2a8fbd' },
+  paga: { label: 'Paga', color: '#10b981' },
+  aprovada: { label: 'Aprovada', color: '#7e3ff2' },
+  disponibilizada: { label: 'Disponibilizada', color: '#10b981' },
+  negada: { label: 'Negada', color: '#ef4444' },
+  cancelada: { label: 'Cancelada', color: '#9aa3b2' },
+  aberta: { label: 'Em aberto', color: '#b45309' },
+  andamento: { label: 'Em andamento', color: '#2a8fbd' },
+  aguardando_terceiros: { label: 'Aguardando terceiros', color: '#7e3ff2' },
+  concluida: { label: 'Concluída', color: '#10b981' },
+  vigente: { label: 'Vigente', color: '#2a8fbd' },
+  em_acompanhamento: { label: 'Em acompanhamento', color: '#7e3ff2' },
+  revogada: { label: 'Revogada', color: '#9aa3b2' },
+};
+
+const tem = (c) => c.temBonificacao === 'Sim';
+// Campos que podem aparecer nos formulários. "se" = só aparece quando a condição é verdadeira.
 export const CAMPOS = {
-  referencia: { label: 'Referência (nº do PPJ, cliente…)', type: 'text' },
-  beneficiario: { label: 'Beneficiário / fornecedor', type: 'text' },
-  valorPrevisto: { label: 'Valor previsto', type: 'money' },
-  previsaoAprovacao: { label: 'Previsão de aprovação', type: 'date' },
-  previsaoData: { label: 'Previsão de pagamento / recebimento', type: 'date' },
-  valorEfetivo: { label: 'Valor efetivo', type: 'money' },
-  dataEfetiva: { label: 'Data efetiva', type: 'date' },
+  dataPrevista: { label: 'Data prevista', type: 'date' },
+  dataEfetiva: { label: 'Data efetiva de realização', type: 'date' },
+  valorGasto: { label: 'Valor gasto (quando disponível)', type: 'money' },
+  observacoes: { label: 'Observações', type: 'textarea', full: true },
+  consultor: { label: 'Consultor reconhecido', type: 'text', sugestoes: 'consultores' },
+  tipoReconhecimento: { label: 'Tipo de reconhecimento', type: 'select', lista: 'tiposReconhecimento' },
+  temBonificacao: { label: 'Há bonificação associada?', type: 'select', options: ['Sim', 'Não'] },
+  valorBonificacao: { label: 'Valor da bonificação', type: 'money', se: tem },
+  prazoDias: { label: 'Prazo para solicitar (dias após o reconhecimento)', type: 'number', se: tem },
+  solicitou: { label: 'O consultor solicitou o recebimento?', type: 'select', options: ['Sim', 'Não'], se: tem },
+  dataSolicitacao: { label: 'Data da solicitação', type: 'date', se: (c) => tem(c) && c.solicitou === 'Sim' },
   mesRef: { label: 'Mês de referência', type: 'month' },
   valorSolicitado: { label: 'Valor solicitado', type: 'money' },
   valorAprovado: { label: 'Valor aprovado', type: 'money' },
-  valorDisponibilizado: { label: 'Valor disponibilizado', type: 'money' },
-  modalidade: { label: 'Modalidade de disponibilização', type: 'select', options: MODALIDADES },
-  valorUtilizado: { label: 'Valor efetivamente utilizado', type: 'money' },
-  valor: { label: 'Valor gasto', type: 'money' },
-  situacaoPagamento: { label: 'Situação do pagamento', type: 'select', options: ['Não se aplica', 'A pagar', 'Pago'] },
-  prazo: { label: 'Prazo / compromisso', type: 'date' },
-  decididoEm: { label: 'Onde foi decidido', type: 'select', options: ['RN', 'Reunião geral', 'Reunião da VP', 'Outro'] },
+  valorDisponibilizado: { label: 'Valor efetivamente disponibilizado', type: 'money' },
+  modalidade: { label: 'Modalidade', type: 'select', options: MODALIDADES },
+  dataDisponibilizacao: { label: 'Data de disponibilização / pagamento', type: 'date' },
+  valorUtilizado: { label: 'Valor utilizado (se o núcleo informou)', type: 'money' },
+  prazo: { label: 'Prazo ou previsão', type: 'date' },
+  proximaAcao: { label: 'Próxima ação necessária', type: 'text', full: true },
+  categoriaDec: { label: 'Categoria', type: 'select', lista: 'decCategorias' },
+  contexto: { label: 'Contexto', type: 'textarea', full: true },
+  decisao: { label: 'Decisão ou acontecimento', type: 'textarea', full: true },
+  motivo: { label: 'Motivo ou justificativa', type: 'textarea', full: true },
+  envolvidos: { label: 'Responsáveis envolvidos', type: 'text', full: true },
+  proximosPassos: { label: 'Próximos passos', type: 'textarea', full: true },
 };
 export const MONEY = Object.keys(CAMPOS).filter((k) => CAMPOS[k].type === 'money');
 export const DATAS = ['data', ...Object.keys(CAMPOS).filter((k) => CAMPOS[k].type === 'date')];
 
-const ENG = ['mesRef', 'valorSolicitado', 'valorAprovado', 'valorDisponibilizado', 'modalidade', 'valorUtilizado'];
-
-// ini = campos do primeiro registro · fim = campos que costumam ser preenchidos numa atualização · req = obrigatórios
+// nucleo/projeto: 'req' = obrigatório, 'opt' = opcional, ausente = não aparece
 export const TIPOS = {
-  // 1. Movimentações financeiras e institucionais
-  lancamento_ppj: { cat: 'fin', nome: 'Lançamento de PPJ', ini: ['referencia', 'valorPrevisto', 'previsaoAprovacao', 'previsaoData'], fim: ['valorEfetivo', 'dataEfetiva'], req: ['valorPrevisto'], sentido: 'receber', statusIni: 'aguardando' },
-  previsao_recebimento: { cat: 'fin', nome: 'Previsão de recebimento', ini: ['referencia', 'valorPrevisto', 'previsaoData'], fim: ['valorEfetivo', 'dataEfetiva'], req: ['valorPrevisto', 'previsaoData'], sentido: 'receber', statusIni: 'previsto' },
-  recebimento_confirmado: { cat: 'fin', nome: 'Recebimento confirmado', ini: ['referencia', 'valorEfetivo', 'dataEfetiva'], fim: [], req: ['valorEfetivo', 'dataEfetiva'], sentido: 'receber', statusIni: 'concluido' },
-  pagamento_realizado: { cat: 'fin', nome: 'Pagamento realizado', ini: ['beneficiario', 'valorEfetivo', 'dataEfetiva'], fim: [], req: ['valorEfetivo', 'dataEfetiva'], sentido: 'pagar', statusIni: 'concluido' },
-  compromisso_financeiro: { cat: 'fin', nome: 'Compromisso financeiro', ini: ['beneficiario', 'valorPrevisto', 'previsaoData'], fim: ['valorEfetivo', 'dataEfetiva'], req: ['valorPrevisto', 'previsaoData'], sentido: 'pagar', statusIni: 'aguardando' },
-  outra_movimentacao: { cat: 'fin', nome: 'Outra movimentação relevante', ini: ['valorPrevisto', 'previsaoData'], fim: ['valorEfetivo', 'dataEfetiva'], req: [], statusIni: 'em_acompanhamento' },
-  // 2. Engajamento dos núcleos (solicitação, aprovação, disponibilização e utilização são etapas separadas)
-  solicitacao_engajamento: { cat: 'eng', nome: 'Solicitação de engajamento', ini: ENG, fim: [], req: ['mesRef', 'valorSolicitado'], reqCom: ['nucleoId'], statusIni: 'aguardando' },
-  disponibilizacao_pix: { cat: 'eng', nome: 'Disponibilização via Pix', ini: ENG, fim: [], req: ['mesRef', 'valorDisponibilizado'], reqCom: ['nucleoId'], defaults: { modalidade: 'Pix' }, statusIni: 'em_acompanhamento' },
-  credito_caju: { cat: 'eng', nome: 'Crédito na carteira Caju', ini: ENG, fim: [], req: ['mesRef', 'valorDisponibilizado'], reqCom: ['nucleoId'], defaults: { modalidade: 'Caju' }, statusIni: 'em_acompanhamento' },
-  solicitacao_reembolso: { cat: 'eng', nome: 'Solicitação de reembolso', ini: ENG, fim: [], req: ['mesRef', 'valorSolicitado'], reqCom: ['nucleoId'], defaults: { modalidade: 'Reembolso' }, statusIni: 'aguardando' },
-  atualizacao_utilizacao: { cat: 'eng', nome: 'Atualização de utilização ou saldo', ini: ENG, fim: [], req: ['mesRef', 'valorUtilizado'], reqCom: ['nucleoId'], statusIni: 'concluido' },
-  // 3. Acontecimentos de projetos
-  raf: { cat: 'proj', nome: 'Realização de RAF', ini: ['valor', 'situacaoPagamento'], fim: [], req: [], reqCom: ['projetoId'], statusIni: 'concluido' },
-  jantar_finalizacao: { cat: 'proj', nome: 'Jantar de finalização', ini: ['valor', 'situacaoPagamento'], fim: [], req: ['valor'], reqCom: ['projetoId'], statusIni: 'concluido' },
-  reuniao_entrega: { cat: 'proj', nome: 'Reunião ou entrega importante', ini: [], fim: [], req: [], reqCom: ['projetoId'], statusIni: 'concluido' },
-  pagamento_despesa_projeto: { cat: 'proj', nome: 'Pagamento de despesa do projeto', ini: ['beneficiario', 'valor', 'situacaoPagamento'], fim: [], req: ['valor'], reqCom: ['projetoId'], statusIni: 'concluido' },
-  encerramento_projeto: { cat: 'proj', nome: 'Encerramento de projeto', ini: [], fim: [], req: [], reqCom: ['projetoId'], statusIni: 'concluido' },
-  outra_atividade_projeto: { cat: 'proj', nome: 'Outra atividade relevante do projeto', ini: ['valor'], fim: [], req: [], reqCom: ['projetoId'], statusIni: 'concluido' },
-  // 4. Decisões e acontecimentos institucionais
-  decisao: { cat: 'dec', nome: 'Decisão tomada', ini: ['decididoEm', 'prazo'], fim: [], req: [], statusIni: 'concluido' },
-  acordo: { cat: 'dec', nome: 'Acordo realizado', ini: ['decididoEm', 'prazo'], fim: [], req: [], statusIni: 'em_acompanhamento' },
-  mudanca_planejamento: { cat: 'dec', nome: 'Mudança de planejamento', ini: ['decididoEm', 'prazo'], fim: [], req: [], statusIni: 'em_acompanhamento' },
-  definicao_responsavel: { cat: 'dec', nome: 'Definição de responsáveis', ini: ['decididoEm', 'prazo'], fim: [], req: [], statusIni: 'em_acompanhamento' },
-  prazo_compromisso: { cat: 'dec', nome: 'Prazos e compromissos', ini: ['prazo'], fim: [], req: ['prazo'], statusIni: 'em_acompanhamento' },
-  info_proxima_gestao: { cat: 'dec', nome: 'Informação importante para a próxima gestão', ini: [], fim: [], req: [], statusIni: 'concluido' },
-  // 5. Outros
-  outro: { cat: 'out', nome: 'Outro acontecimento', ini: ['valor'], fim: [], req: [], statusIni: 'em_acompanhamento' },
+  raf: { cat: 'proj', nome: 'RAF', campos: ['dataPrevista', 'dataEfetiva', 'observacoes'], req: ['dataPrevista'], projeto: 'req', status: ['previsto', 'realizado', 'adiado', 'cancelado'], statusIni: 'previsto', aberto: ['previsto', 'adiado'], dataDe: (c) => c.dataEfetiva || c.dataPrevista },
+  jantar: { cat: 'proj', nome: 'Jantar de finalização', campos: ['dataPrevista', 'dataEfetiva', 'valorGasto', 'observacoes'], req: ['dataPrevista'], projeto: 'req', status: ['previsto', 'realizado', 'cancelado'], statusIni: 'previsto', aberto: ['previsto'], dataDe: (c) => c.dataEfetiva || c.dataPrevista },
+  reconhecimento: { cat: 'proj', nome: 'Reconhecimento de consultor', campos: ['consultor', 'tipoReconhecimento', 'temBonificacao', 'valorBonificacao', 'prazoDias', 'solicitou', 'dataSolicitacao', 'observacoes'], req: ['consultor', 'tipoReconhecimento', 'temBonificacao'], projeto: 'req', dataLabel: 'Data do reconhecimento', status: ['sem_bonificacao', 'aguardando_solicitacao', 'solicitada', 'paga'], statusIni: 'aguardando_solicitacao', aberto: ['aguardando_solicitacao', 'solicitada'], defaults: { prazoDias: 45 } },
+  engajamento: { cat: 'eng', nome: 'Solicitação de engajamento', campos: ['mesRef', 'valorSolicitado', 'valorAprovado', 'modalidade', 'valorDisponibilizado', 'dataDisponibilizacao', 'valorUtilizado', 'observacoes'], req: ['mesRef', 'valorSolicitado'], nucleo: 'req', dataLabel: 'Data da solicitação', status: ['solicitada', 'aprovada', 'disponibilizada', 'negada', 'cancelada'], statusIni: 'solicitada', aberto: ['solicitada', 'aprovada'] },
+  pendencia: { cat: 'pend', nome: 'Pendência institucional', campos: ['prazo', 'proximaAcao'], req: ['proximaAcao'], nucleo: 'opt', projeto: 'opt', descricao: 'Descrição', dataLabel: 'Data de abertura', status: ['aberta', 'andamento', 'aguardando_terceiros', 'concluida'], statusIni: 'aberta', aberto: ['aberta', 'andamento', 'aguardando_terceiros'], tituloObrig: true },
+  decisao: { cat: 'dec', nome: 'Decisão ou acontecimento', campos: ['categoriaDec', 'contexto', 'decisao', 'motivo', 'envolvidos', 'proximosPassos', 'prazo'], req: ['decisao'], nucleo: 'opt', projeto: 'opt', dataLabel: 'Data', status: ['vigente', 'em_acompanhamento', 'concluida', 'revogada'], statusIni: 'vigente', aberto: ['vigente', 'em_acompanhamento'], tituloObrig: true },
 };
+export const tiposDaCat = (cat) => Object.entries(TIPOS).filter(([, t]) => t.cat === cat).map(([id, t]) => ({ id, ...t }));
 
-export const CATEGORIAS_INICIAIS = [
-  { id: 'fin', nome: 'Movimentações financeiras e institucionais', cor: '#2a8fbd', desc: 'PPJ, recebimentos, pagamentos e compromissos' },
-  { id: 'eng', nome: 'Engajamento dos núcleos', cor: '#7e3ff2', desc: 'Solicitações, disponibilizações (Pix, Caju) e reembolsos' },
-  { id: 'proj', nome: 'Acontecimentos de projetos', cor: '#10b981', desc: 'RAF, jantar de finalização, entregas e encerramentos' },
-  { id: 'dec', nome: 'Decisões e acontecimentos institucionais', cor: '#f59e0b', desc: 'Decisões, acordos, responsáveis, prazos e registros para a próxima gestão' },
-  { id: 'out', nome: 'Outros acontecimentos', cor: '#6b7686', desc: 'O que não se encaixa nas demais categorias' },
-];
-// Campos genéricos para tipos criados pelo usuário
-export const TIPO_PERSONALIZADO = { ini: ['valor', 'prazo'], fim: [], req: [], statusIni: 'em_acompanhamento' };
+// Listas que a Diretoria da VP pode ampliar (nada é apagado)
+export const LISTAS_INICIAIS = {
+  tiposReconhecimento: ['Consultor destaque do projeto', 'Reconhecimento em RAF', 'Entrega acima do esperado', 'Elogio do cliente'],
+  decCategorias: ['Procedimento', 'Engajamento', 'Projetos', 'Gestão e transição', 'Acordo institucional', 'Compromisso'],
+};

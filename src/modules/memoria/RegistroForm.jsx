@@ -1,126 +1,112 @@
 import { useState } from 'react';
-import { CAMPOS, NUCLEOS, PROJETOS, STATUS, TIPOS, TIPO_PERSONALIZADO } from './constants.js';
-import { faltandoDe, hojeISO, brl, LABEL, tipoDef } from './logic.js';
+import { CAMPOS, CATS, NUCLEOS, PROJETOS, STATUS, TIPOS, tiposDaCat } from './constants.js';
+import { hojeISO, monthKey } from './logic.js';
 import { useMi } from './store.jsx';
 import { Btn, Modal } from './ui.jsx';
 
-// Formulário único para criar e atualizar. Os campos mudam conforme o tipo escolhido.
-export default function RegistroForm({ registro, tipoInicial, rapido: rapidoInicial }) {
-  const { s, perfil, isVP, autorAtual, setModal, criarRegistro, atualizarRegistro, toastMsg, abrirRegistro, projetosVisiveis, nucleosVisiveis } = useMi();
+// Formulário único (criar e atualizar). Os campos mudam conforme o tipo de acontecimento.
+export default function RegistroForm({ registro, tipoInicial, cat }) {
+  const { s, perfil, isVP, autorAtual, setModal, criarRegistro, atualizarRegistro, toastMsg, abrirRegistro, projetosVisiveis } = useMi();
   const edit = !!registro;
-  const catDoTipo = (tid) => s.categorias.find((c) => c.tipos.some((t) => t.id === tid))?.id || 'out';
-  const [tipo, setTipo] = useState(registro?.tipo || tipoInicial || '');
-  const [rapido, setRapido] = useState(!!rapidoInicial);
+  const opcoes = cat ? tiposDaCat(cat) : null;
+  const [tipo, setTipo] = useState(registro?.tipo || tipoInicial || (opcoes?.length === 1 ? opcoes[0].id : ''));
+  const porTipo = (tid) => { const d = TIPOS[tid]; return { campos: { ...(d.defaults || {}), ...(d.campos.includes('mesRef') ? { mesRef: monthKey(hojeISO()) } : {}) }, status: d.statusIni, nucleoId: !isVP && d.nucleo ? perfil.nucleoId : '', projetoId: !isVP && d.projeto === 'req' && projetosVisiveis[0] ? projetosVisiveis[0].id : '' }; };
   const [v, setV] = useState(() => registro ? { ...registro, campos: { ...registro.campos } } : {
-    titulo: '', data: hojeISO(), nucleoId: isVP ? '' : perfil.nucleoId, projetoId: '', responsavel: isVP ? '' : autorAtual, descricao: '', campos: { ...(TIPOS[tipoInicial]?.defaults || {}) }, acompanhar: false, status: '', anexos: [],
+    titulo: '', data: hojeISO(), responsavel: isVP ? '' : autorAtual, descricao: '', anexos: [], acompanhar: false, nucleoId: '', projetoId: '', campos: {}, status: '', ...(tipo ? porTipo(tipo) : {}),
   });
-  const [nota, setNota] = useState('');
-  const [err, setErr] = useState('');
-  const [sugestao, setSugestao] = useState(null);
-  const def = tipo ? tipoDef(tipo) : null;
-  const camposVisiveis = def ? (edit ? [...new Set([...def.ini, ...def.fim])] : rapido ? [] : [...def.ini, ...(def.fim.length && false ? def.fim : [])]) : [];
+  const [nota, setNota] = useState(''); const [err, setErr] = useState(''); const [dup, setDup] = useState(null);
+  const t = tipo ? TIPOS[tipo] : null;
   const set = (k, val) => setV((o) => ({ ...o, [k]: val }));
-  const setC = (k, val) => setV((o) => ({ ...o, campos: { ...o.campos, [k]: val } }));
-  const escolherTipo = (tid) => { setTipo(tid); const t = tipoDef(tid); setV((o) => ({ ...o, campos: { ...(TIPOS[tid]?.defaults || {}) }, status: o.status || t.statusIni || 'em_acompanhamento' })); };
-  const mostrarNucleo = def && (def.reqCom?.includes('nucleoId') || ['eng', 'dec', 'out'].includes(catDoTipo(tipo)) || tipo === 'previsao_recebimento' || def.cat === 'fin');
-  const mostrarProjeto = def && (def.reqCom?.includes('projetoId') || def.cat === 'fin' || def.cat === 'dec');
+  const setC = (k, val) => setV((o) => {
+    const campos = { ...o.campos, [k]: val }; let status = o.status;
+    if (tipo === 'reconhecimento') { // mantém a situação coerente com as respostas
+      if (k === 'temBonificacao') status = val === 'Não' ? 'sem_bonificacao' : status === 'sem_bonificacao' || !status ? 'aguardando_solicitacao' : status;
+      if (k === 'solicitou' && val === 'Sim' && status === 'aguardando_solicitacao') status = 'solicitada';
+    }
+    if (tipo === 'engajamento') {
+      if (k === 'valorDisponibilizado' && val !== '' && ['solicitada', 'aprovada'].includes(status)) status = 'disponibilizada';
+      else if (k === 'valorAprovado' && val !== '' && status === 'solicitada') status = 'aprovada';
+    }
+    return { ...o, campos, status };
+  });
+  const escolherTipo = (tid) => { setTipo(tid); if (tid) setV((o) => ({ ...o, ...porTipo(tid) })); };
 
-  const montar = () => ({ ...v, tipo, categoriaId: edit ? registro.categoriaId : catDoTipo(tipo), campos: Object.fromEntries(Object.entries(v.campos).filter(([, x]) => x !== '' && x !== undefined).map(([k, x]) => [k, CAMPOS[k]?.type === 'money' ? Number(x) : x])) });
+  const consultores = [...new Set(s.registros.map((r) => r.campos.consultor).filter(Boolean))];
+  const visivel = (k) => !CAMPOS[k].se || CAMPOS[k].se(v.campos);
+  const campos = t ? t.campos.filter(visivel) : [];
 
-  function salvar(pendente = false, ignorarDup = false) {
+  function salvar(ignorarDup = false) {
     setErr('');
-    if (!tipo) return setErr('Escolha o tipo de acontecimento.');
-    if (!v.titulo.trim()) return setErr('Informe o título do acontecimento.');
-    if (!v.data) return setErr('Informe a data do acontecimento.');
-    const dados = montar();
-    if (!pendente && !rapido) {
-      const falta = faltandoDe(dados).filter((f) => f !== 'Responsável');
-      if (!dados.responsavel) falta.push('Responsável');
-      if (falta.length) return setErr(`Faltam: ${falta.join(', ')}. Preencha ou use “Salvar como pendente de informação”.`);
-    }
+    if (!t) return setErr('Escolha o tipo de acontecimento.');
+    if (t.tituloObrig && !v.titulo.trim()) return setErr('Informe o título.');
+    if (t.dataLabel && !v.data) return setErr(`Informe: ${t.dataLabel.toLowerCase()}.`);
+    if (!v.responsavel.trim()) return setErr('Informe o responsável pelo acompanhamento.');
+    if (t.nucleo === 'req' && !v.nucleoId) return setErr('Selecione o núcleo.');
+    if (t.projeto === 'req' && !v.projetoId) return setErr('Selecione o projeto.');
+    const falta = t.req.filter((k) => visivel(k) && (v.campos[k] === undefined || v.campos[k] === '')).map((k) => CAMPOS[k].label);
+    if (falta.length) return setErr(`Preencha: ${falta.join(', ')}.`);
+    const campos = Object.fromEntries(Object.entries(v.campos).filter(([k, x]) => x !== '' && x !== undefined && TIPOS[tipo].campos.includes(k) && visivel(k)));
+    const dados = { ...v, tipo, campos };
     if (edit) {
-      const r = atualizarRegistro(registro.id, dados, nota.trim());
-      if (r.vazio) return setErr('Nada mudou. Altere algum campo ou escreva uma observação para registrar a atualização.');
-      setModal(null); toastMsg('Atualização registrada. O histórico anterior foi preservado.'); return;
+      const r = atualizarRegistro(registro.id, dados, nota);
+      if (r.vazio) return setErr('Nada foi alterado. Mude algum campo ou escreva uma observação.');
+      toastMsg('Atualização registrada no histórico'); setModal(null); return;
     }
-    const r = criarRegistro(dados, { pendente: pendente || rapido, ignorarDuplicidade: ignorarDup });
-    if (r.duplicado) { setSugestao(r.duplicado); return; }
-    setModal(null);
-    toastMsg(r.faltando?.length || pendente || rapido ? 'Registro salvo como pendente de informação. Complete depois.' : 'Registro criado.');
-    abrirRegistro(r.id);
+    const r = criarRegistro(dados, { ignorarDuplicidade: ignorarDup });
+    if (r.duplicado) return setDup(r.duplicado);
+    toastMsg('Registro criado'); setModal(null); abrirRegistro(r.id);
   }
 
-  const catsComTipos = s.categorias;
+  const nucleosOpts = isVP ? NUCLEOS : NUCLEOS.filter((n) => n.id === perfil.nucleoId);
+  const projOpts = isVP ? PROJETOS : projetosVisiveis;
+  const titulo = edit ? `Atualizar · ${registro.titulo}` : t ? `Novo registro · ${t.nome}` : '+ Novo registro';
   return (
-    <Modal title={edit ? `Atualizar registro · ${registro.titulo}` : rapido ? 'Registro rápido' : '+ Novo registro'} onClose={() => setModal(null)} wide>
-      {edit && <p className="muted small" style={{ marginBottom: 10 }}>Esta atualização cria uma nova linha no histórico: os valores anteriores ficam guardados e consultáveis.</p>}
-      {!edit && (
-        <div className="seg">
-          <button type="button" className={!rapido ? 'on' : ''} onClick={() => setRapido(false)}>Registro completo</button>
-          <button type="button" className={rapido ? 'on' : ''} onClick={() => setRapido(true)}>Registro rápido (completar depois)</button>
-        </div>
-      )}
+    <Modal title={titulo} onClose={() => setModal(null)} wide>
+      {edit && <p className="muted small">Esta atualização cria uma nova linha no histórico: o que existia antes fica guardado, com data e responsável.</p>}
       <div className="grid2">
-        <label className="fld"><span>Tipo de acontecimento *</span>
-          <select value={tipo} disabled={edit} onChange={(e) => escolherTipo(e.target.value)}>
-            <option value="">Selecione…</option>
-            {catsComTipos.map((c) => <optgroup key={c.id} label={c.nome}>{c.tipos.map((t) => <option key={t.id} value={t.id}>{t.nome}</option>)}</optgroup>)}
-          </select>
-        </label>
-        <label className="fld"><span>Título *</span><input value={v.titulo} onChange={(e) => set('titulo', e.target.value)} placeholder="Ex.: PPJ 034 lançado — Projeto Beta" /></label>
-        <label className="fld half"><span>Data do acontecimento *</span><input type="date" value={v.data} onChange={(e) => set('data', e.target.value)} /></label>
-        <label className="fld half"><span>Responsável pelo acompanhamento {rapido ? '' : '*'}</span><input value={v.responsavel} onChange={(e) => set('responsavel', e.target.value)} /></label>
-        {!rapido && tipo && mostrarNucleo && (
-          <label className="fld half"><span>Núcleo relacionado {def.reqCom?.includes('nucleoId') ? '*' : ''}</span>
-            <select value={v.nucleoId || ''} disabled={!isVP} onChange={(e) => set('nucleoId', e.target.value)}><option value="">{def.reqCom?.includes('nucleoId') ? 'Selecione…' : 'Nenhum / institucional'}</option>{(isVP ? NUCLEOS : nucleosVisiveis).map((n) => <option key={n.id} value={n.id}>{n.nome}</option>)}</select></label>
+        {!edit && (!opcoes || opcoes.length > 1) && (
+          <label className="fld full"><span>O que aconteceu? *</span>
+            <select value={tipo} onChange={(e) => escolherTipo(e.target.value)}>
+              <option value="">Selecione o tipo…</option>
+              {(cat ? CATS.filter((c) => c.id === cat) : CATS).map((c) => <optgroup key={c.id} label={c.nome}>{tiposDaCat(c.id).map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}</optgroup>)}
+            </select></label>
         )}
-        {!rapido && tipo && mostrarProjeto && (
-          <label className="fld half"><span>Projeto relacionado {def.reqCom?.includes('projetoId') ? '*' : ''}</span>
-            <select value={v.projetoId || ''} onChange={(e) => set('projetoId', e.target.value)}><option value="">{def.reqCom?.includes('projetoId') ? 'Selecione…' : 'Nenhum'}</option>{(isVP ? PROJETOS : projetosVisiveis).map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
-        )}
-        {rapido && tipo && (def.reqCom || []).map((k) => k === 'nucleoId' ? (
-          <label key={k} className="fld half"><span>Núcleo *</span><select value={v.nucleoId || ''} disabled={!isVP} onChange={(e) => set('nucleoId', e.target.value)}><option value="">Selecione…</option>{NUCLEOS.map((n) => <option key={n.id} value={n.id}>{n.nome}</option>)}</select></label>
-        ) : (
-          <label key={k} className="fld half"><span>Projeto *</span><select value={v.projetoId || ''} onChange={(e) => set('projetoId', e.target.value)}><option value="">Selecione…</option>{(isVP ? PROJETOS : projetosVisiveis).map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>
-        ))}
-        {camposVisiveis.map((k) => {
-          const c = CAMPOS[k]; const req = def.req?.includes(k);
-          return (
-            <label key={k} className={'fld half' + (def.fim.includes(k) ? ' fim' : '')}>
-              <span>{c.label}{req ? ' *' : ''}{def.fim.includes(k) ? ' · preencher quando acontecer' : ''}</span>
-              {c.type === 'select' ? (
-                <select value={v.campos[k] || ''} onChange={(e) => setC(k, e.target.value)}><option value="">Selecione…</option>{c.options.map((o) => <option key={o}>{o}</option>)}</select>
-              ) : c.type === 'money' ? (
-                <input type="number" step="0.01" min="0" value={v.campos[k] ?? ''} onChange={(e) => setC(k, e.target.value)} placeholder="R$ 0,00" />
-              ) : (
-                <input type={c.type} value={v.campos[k] ?? ''} onChange={(e) => setC(k, e.target.value)} />
-              )}
-            </label>
-          );
-        })}
-        {!rapido && (
+        {t && (
           <>
-            <label className="fld"><span>Descrição e contexto</span><textarea rows={3} value={v.descricao} onChange={(e) => set('descricao', e.target.value)} placeholder="O que aconteceu, por que, quem decidiu…" /></label>
-            <label className="fld half"><span>Status</span>
-              <select value={v.status || ''} onChange={(e) => set('status', e.target.value)}>{Object.entries(STATUS).map(([k, x]) => <option key={k} value={k}>{x.label}</option>)}</select></label>
-            <label className="fld half"><span>Anexos / comprovantes (simulado)</span>
-              <input type="file" multiple onChange={(e) => set('anexos', [...(v.anexos || []), ...[...e.target.files].map((f) => ({ nome: f.name, tamanho: f.size }))])} />
-              {(v.anexos || []).length > 0 && <small className="muted">{v.anexos.map((a) => a.nome).join(', ')} · na demonstração só o nome do arquivo é guardado</small>}</label>
-            <label className="fld check"><input type="checkbox" checked={!!v.acompanhar} onChange={(e) => set('acompanhar', e.target.checked)} /> Marcar para acompanhamento da VP (aparece na Visão geral)</label>
+            <label className="fld full"><span>Título {t.tituloObrig ? '*' : '(opcional: se vazio, é gerado automaticamente)'}</span><input value={v.titulo} onChange={(e) => set('titulo', e.target.value)} placeholder={t.tituloObrig ? 'Ex.: Definir responsável pelo Caju' : 'Ex.: deixe vazio para gerar sozinho'} /></label>
+            {t.projeto && <label className="fld"><span>Projeto {t.projeto === 'req' ? '*' : '(opcional)'}</span><select value={v.projetoId || ''} onChange={(e) => set('projetoId', e.target.value)}><option value="">{t.projeto === 'req' ? 'Selecione…' : 'Nenhum'}</option>{projOpts.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></label>}
+            {t.nucleo && <label className="fld"><span>Núcleo {t.nucleo === 'req' ? '*' : '(opcional)'}</span><select value={v.nucleoId || ''} disabled={!isVP && t.nucleo === 'req'} onChange={(e) => set('nucleoId', e.target.value)}><option value="">{t.nucleo === 'req' ? 'Selecione…' : 'Nenhum / institucional'}</option>{nucleosOpts.map((n) => <option key={n.id} value={n.id}>{n.nome}</option>)}</select></label>}
+            {t.dataLabel && <label className="fld"><span>{t.dataLabel} *</span><input type="date" value={v.data || ''} onChange={(e) => set('data', e.target.value)} /></label>}
+            <label className="fld"><span>Responsável pelo acompanhamento *</span><input value={v.responsavel} onChange={(e) => set('responsavel', e.target.value)} placeholder="Nome de quem cuida disso" /></label>
+            {campos.map((k) => {
+              const c = CAMPOS[k]; const req = t.req.includes(k); const lista = c.lista ? s.listas[c.lista] : c.options;
+              return (
+                <label key={k} className={'fld' + (c.full || c.type === 'textarea' ? ' full' : '')}>
+                  <span>{c.label}{req ? ' *' : ''}</span>
+                  {c.type === 'select' ? <select value={v.campos[k] || ''} onChange={(e) => setC(k, e.target.value)}><option value="">Selecione…</option>{lista.map((o) => <option key={o}>{o}</option>)}</select>
+                    : c.type === 'money' ? <input type="number" step="0.01" min="0" value={v.campos[k] ?? ''} onChange={(e) => setC(k, e.target.value)} placeholder="R$ 0,00" />
+                      : c.type === 'number' ? <input type="number" min="1" value={v.campos[k] ?? ''} onChange={(e) => setC(k, e.target.value)} />
+                        : c.type === 'textarea' ? <textarea rows={2} value={v.campos[k] ?? ''} onChange={(e) => setC(k, e.target.value)} />
+                          : c.type === 'month' ? <input type="month" value={v.campos[k] ?? monthKey(hojeISO())} onChange={(e) => setC(k, e.target.value)} />
+                            : <input type={c.type} list={c.sugestoes ? 'mi-consultores' : undefined} value={v.campos[k] ?? ''} onChange={(e) => setC(k, e.target.value)} />}
+                </label>
+              );
+            })}
+            <datalist id="mi-consultores">{consultores.map((c) => <option key={c} value={c} />)}</datalist>
+            {t.descricao && <label className="fld full"><span>{t.descricao}</span><textarea rows={3} value={v.descricao} onChange={(e) => set('descricao', e.target.value)} /></label>}
+            <label className="fld"><span>Situação</span><select value={v.status || t.statusIni} onChange={(e) => set('status', e.target.value)}>{t.status.map((k) => <option key={k} value={k}>{STATUS[k].label}</option>)}</select></label>
+            <label className="fld"><span>Anexos / documentos (simulado)</span>
+              <input type="file" multiple onChange={(e) => set('anexos', [...(v.anexos || []), ...[...e.target.files].map((f) => ({ nome: f.name }))])} />
+              {(v.anexos || []).length > 0 && <small className="muted">{v.anexos.map((a) => a.nome).join(', ')} · na demonstração só o nome é guardado</small>}</label>
+            <label className="fld full check"><input type="checkbox" checked={!!v.acompanhar} onChange={(e) => set('acompanhar', e.target.checked)} /> Marcar para acompanhamento da VP (aparece na Visão geral)</label>
+            {edit && <label className="fld full"><span>Observação desta atualização (o que mudou e por quê)</span><textarea rows={2} value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Ex.: RAF adiada a pedido do cliente" /></label>}
           </>
         )}
-        {edit && <label className="fld"><span>Observação da atualização (o que mudou e por quê)</span><textarea rows={2} value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Ex.: Pagamento confirmado no extrato" /></label>}
       </div>
-      {sugestao && (
-        <div className="mi-warn">⚠ Possível duplicidade: já existe <b>{sugestao.titulo}</b> com os mesmos dados.
-          <div className="row"><Btn variant="mini" onClick={() => { setSugestao(null); abrirRegistro(sugestao.id); setModal(null); }}>Abrir o existente</Btn><Btn variant="mini ghost" onClick={() => { setSugestao(null); salvar(false, true); }}>Criar mesmo assim</Btn></div></div>
-      )}
+      {dup && <div className="mi-warn">⚠ Parece que já existe um registro igual: <b>{dup.titulo}</b>. Em vez de criar outro, atualize o existente para preservar o histórico.
+        <div className="row"><Btn variant="mini" onClick={() => { setModal(null); abrirRegistro(dup.id); }}>Abrir o existente</Btn><Btn variant="mini ghost" onClick={() => { setDup(null); salvar(true); }}>Criar mesmo assim</Btn></div></div>}
       {err && <div className="mi-err">{err}</div>}
-      <div className="mi-modal-f">
-        <Btn variant="ghost" onClick={() => setModal(null)}>Cancelar</Btn>
-        {!edit && !rapido && <Btn variant="ghost" onClick={() => salvar(true)}>Salvar como pendente de informação</Btn>}
-        <Btn variant="primary" onClick={() => salvar(false)}>{edit ? 'Registrar atualização' : rapido ? 'Salvar rápido' : 'Salvar registro'}</Btn>
-      </div>
+      <div className="mi-modal-f"><Btn variant="ghost" onClick={() => setModal(null)}>Cancelar</Btn><Btn variant="primary" onClick={() => salvar(false)}>{edit ? 'Registrar atualização' : 'Salvar registro'}</Btn></div>
     </Modal>
   );
 }

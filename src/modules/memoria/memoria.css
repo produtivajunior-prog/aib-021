@@ -73,4 +73,29 @@
   .grid2 > .fld:has(textarea), .grid2 > .fld.check { grid-column: 1 / -1; } .fld.check { flex-direction: row; align-items: center; }
   .mi-btn.mini { padding: 4px 10px; font-size: 12.5px; margin: 8px 8px 0 0; }
   .fld.check input[type=checkbox], .check input[type=checkbox] { min-width: 0; width: auto; }
+  .mi-layout { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: start; }
+  .mi-nav { position: sticky; top: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; display: flex; flex-direction: column; gap: 2px; box-shadow: var(--shadow); }
+  .mi-nav button { display: flex; gap: 10px; align-items: center; text-align: left; background: none; border: none; font: inherit; font-size: 14px; padding: 10px 12px; border-radius: 9px; cursor: pointer; color: var(--text); }
+  .mi-nav button i { font-style: normal; width: 16px; text-align: center; color: var(--muted); } .mi-nav button:hover { background: var(--bg); } .mi-nav button.on { background: #e6f2f9; color: var(--accent-strong); font-weight: 600; }
+  .mi-nav button.util { font-size: 12.5px; color: var(--muted); } .nav-sep { height: 1px; background: var(--line); margin: 6px 4px; }
+  .mi-main { min-width: 0; } @media (max-width: 900px) { .mi-layout { grid-template-columns: 1fr; } .mi-nav { position: static; flex-direction: row; overflow-x: auto; } .mi-nav button { white-space: nowrap; } }
+  .pg-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; } .pg-h p { max-width: 720px; font-size: 13.5px; } .pg-h h2 { margin-top: 0; }
+  .cats .cat.click { cursor: pointer; } .cats .cat.click:hover { box-shadow: 0 6px 18px rgba(0,0,0,.08); } .cat-n { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 13px; } .cat-n b { font-size: 20px; } .cat-n span { color: var(--accent-strong); }
+  .cdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; }
+  .marco-cel { display: flex; flex-direction: column; gap: 3px; cursor: pointer; align-items: flex-start; } .nota { padding: 10px 16px; margin: 0; }
+  .mi-tbl.static tbody tr { cursor: default; } .mi-tbl.static tbody tr:hover { background: transparent; } .mat td.neg { background: #fdecec; color: #b32626; }
+  .kanban { display: grid; grid-template-columns: repeat(4, minmax(220px, 1fr)); gap: 14px; overflow-x: auto; align-items: start; }
+  .kb-col h4 { display: flex; gap: 8px; align-items: center; font-size: 13.5px; margin-bottom: 10px; } .kb-col h4 i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); } .kb-col h4 span { margin-left: auto; color: var(--muted); font-weight: 500; }
+  .kb-card { padding: 12px 14px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; border-left: 4px solid var(--line); } .kb-card.red { border-left-color: #ef4444; } .kb-card:hover { box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+  .dec-list { display: grid; gap: 10px; } .dec-card { padding: 14px 18px; cursor: pointer; } .dec-card h4 { margin: 8px 0 4px; font-size: 15px; } .dec-card p { margin: 3px 0; } .dec-card:hover { box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+  .bloco { margin-top: 16px; } .top { margin-top: 10px; } .lista-bloco { margin: 18px 0; } .mi-tag { display: inline-block; }
+  .nota-box { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; align-items: flex-start; } .nota-box textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+  .linha-main { flex: 1 1 45%; min-width: 150px; } .linha-side { flex: 0 1 50%; align-items: flex-end; }
+  padding-left: 18px; padding-right: 18px;
+  .mi-layout { grid-template-columns: 186px minmax(0, 1fr); gap: 18px; }
+  .mi-nav button { padding: 9px 10px; font-size: 13.5px; }
+  .kpis { grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); } .kpi-v { font-size: 20px; }
+  .mi-tbl th, .mi-tbl td { padding: 9px 10px; } .mi-tbl { font-size: 13px; }
+  .mat td.cel { min-width: 0; padding: 8px; font-size: 12px; }
+  .kanban { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; } .kb-card { padding: 10px 12px; }
 }

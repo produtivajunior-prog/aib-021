@@ -31,9 +31,9 @@ src/
 
 ## Módulo Memória Institucional (`src/modules/memoria/`)
 
-Hub de Gestão e Memória Institucional. Dados e estilos independentes (`hubvp.memoria.v1`, classe `.mi-root`).
-- `constants.js`: categorias, tipos de acontecimento e campos de cada tipo. `logic.js`: regras (atraso, pendências, diferenças de histórico).
-- `store.jsx`: estado, permissões por perfil e ações (criar, atualizar preservando histórico, importar sem duplicar).
-- Telas: `VisaoGeral`, `Registrar`, `Historico` (lista + detalhe com linha do tempo), `Analises` (engajamento, recebimentos, projetos, relatórios).
-- Regra central: um registro nunca é apagado nem sobrescrito em silêncio; cada atualização guarda "de → para", quem e quando.
-- Integração futura: o extrato é um exemplo fixo (`extratoDemo`); registros importados levam `origem: 'importado'` e `refExterna` para evitar duplicidade.
+Camada de **memória e acompanhamento**: guarda acontecimentos e histórico, sem duplicar controles financeiros/operacionais existentes.
+Dados e estilos independentes (`hubvp.memoria.v2`, classe `.mi-root`).
+- Categorias (uma página cada): Projetos (RAF, jantar de finalização, reconhecimento de consultores), Engajamento dos núcleos, Pendências institucionais, Decisões e acontecimentos. Mais: Visão geral, Busca e consulta, Painéis e indicadores.
+- `constants.js`: categorias, tipos de registro e campos de cada tipo (o formulário se monta a partir daqui). `logic.js`: regras (atrasos, prazos de bonificação, informações pendentes, diferenças "de → para").
+- `store.jsx`: estado, permissões por perfil (VP / diretor de núcleo) e ações. Regra central: registro nunca é apagado nem sobrescrito em silêncio; cada atualização guarda o que mudou, quem e quando.
+- Preparado para integração futura: o estado fica isolado em `store.jsx`; trocar o armazenamento local por Neon exige mexer só nele.
