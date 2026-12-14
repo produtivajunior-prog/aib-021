@@ -1,6 +1,7 @@
 import { MEMBROS } from './links.js';
 import { Icon, Mark } from './icons.jsx';
 import LinkCard from './LinkCard.jsx';
+import FormulariosMembro from './FormulariosMembro.jsx';
 
 // Ambiente dos membros: página única e objetiva, só com os acessos necessários.
 export default function AreaMembros({ sair }) {
@@ -11,7 +12,8 @@ export default function AreaMembros({ sair }) {
         <button className="hub-btn ghost" onClick={sair}><Icon name="swap" />Trocar ambiente</button>
       </header>
       <main className="mem-main">
-        <div className="mem-hero"><h1>O que você precisa fazer hoje?</h1><p>Acesse os formulários e ferramentas relacionados à Vice-Presidência. Cada card abre a ferramenta correspondente.</p></div>
+        <div className="mem-hero"><h1>O que você precisa fazer hoje?</h1><p>Acesse os formulários e ferramentas relacionados à Vice-Presidência. Os formulários abaixo enviam direto à VP; os demais cards abrem a ferramenta correspondente.</p></div>
+        <FormulariosMembro />
         {MEMBROS.map((g) => (
           <section key={g.grupo} className="mem-grupo"><h2>{g.grupo}</h2><p className="hub-sub">{g.desc}</p>
             <div className="hub-links">{g.itens.map((it) => <LinkCard key={it.nome} item={it} />)}</div></section>))}

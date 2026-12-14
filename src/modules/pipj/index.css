@@ -1,0 +1,2 @@
+.pj-row { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); } .pj-pos { width: 30px; height: 30px; border-radius: 50%; background: #e8f6ee; color: #0b8f63; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+.pj-n { margin-left: 6px; background: #f59e0b; color: #fff; border-radius: 99px; padding: 0 7px; font-size: 11.5px; }

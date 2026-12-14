@@ -47,3 +47,10 @@ Dados e estilos independentes (`hubvp.memoria.v2`, classe `.mi-root`).
 - **Central de Processos**: começa vazia de propósito. Arquivos HTML de execução guiada vão em `public/processos/<nome>/index.html` e são informados como `/processos/<nome>/index.html`.
 - **Como adicionar um módulo**: criar a pasta em `src/modules/<nome>/` (com `index.jsx`) e registrar em `src/hub/modules.js`.
 - Os links e processos ficam salvos só no navegador. Nenhuma ferramenta externa é integrada: são apenas atalhos.
+
+## Módulos operacionais (prévias para migração)
+
+- `pipj` (Gestão de PIPJ): Visão geral, Aprovação, Gerenciamento e Registros de alterações. Chave `hubvp.pipj.v1`, compartilhada com os formulários da Área dos membros (`src/hub/FormulariosMembro.jsx`: Solicitar PIPJ e Registrar ausência), que só enviam dados. A estrutura está pronta para a importação futura do sistema atual.
+- `pagamentos` (kanban de Processos de Pagamento, como no Monday), `gasolina` (Gestão de Gasolina) e `alocacoes` (Gestão de Alocações): dados fictícios no navegador. O sistema real não é alterado.
+- Peças comuns: `src/hub/ui.jsx` (janela, campo, selo, aviso) e `src/hub/useLocal.js` (guarda no navegador + formatadores).
+- A sigla correta é **PIPJ** (não PPJ).
