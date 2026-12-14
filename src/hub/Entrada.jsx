@@ -18,7 +18,7 @@ export default function Entrada({ escolher }) {
             <b>Área dos membros</b><span>Atalhos para solicitações, cadastro de projetos e ferramentas.</span><em>Entrar →</em>
           </button>
         </div>
-        <div className="entrada-aviso"><b>Demonstração:</b> esta escolha apenas mostra como serão os dois ambientes. Ainda não existe login nem proteção real. Na próxima etapa, o acesso ao Hub da VP passará a exigir identificação.</div>
+        <div className="entrada-aviso"><b>Informações fictícias:</b> todos os nomes, valores e registros são exemplos. <b>Demonstração:</b> esta escolha apenas mostra como serão os dois ambientes. Ainda não existe login nem proteção real. Na próxima etapa, o acesso ao Hub da VP passará a exigir identificação.</div>
       </div>
     </div>
   );

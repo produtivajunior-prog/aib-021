@@ -5,7 +5,6 @@ import { Btn } from './ui.jsx';
 import Visao from './Visao.jsx';
 import Projetos from './Projetos.jsx';
 import Engajamento from './Engajamento.jsx';
-import Pendencias from './Pendencias.jsx';
 import Decisoes from './Decisoes.jsx';
 import Busca from './Busca.jsx';
 import Paineis from './Paineis.jsx';
@@ -14,7 +13,7 @@ import RegistroForm from './RegistroForm.jsx';
 import Listas from './Listas.jsx';
 
 const MENU = [['visao', 'Visão geral', '◧'], ...CATS.map((c) => [c.id, c.curto, '●', c.cor]), ['busca', 'Busca e consulta', '⌕'], ['paineis', 'Painéis e indicadores', '▥']];
-const PAGINAS = { visao: Visao, proj: Projetos, eng: Engajamento, pend: Pendencias, dec: Decisoes, busca: Busca, paineis: Paineis };
+const PAGINAS = { visao: Visao, proj: Projetos, eng: Engajamento, dec: Decisoes, busca: Busca, paineis: Paineis };
 
 function Conteudo() {
   const { pagina, setPagina, registroId, perfil, setPerfil, isVP, setModal, modal, s, toast, reset } = useMi();

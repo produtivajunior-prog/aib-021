@@ -12,6 +12,7 @@ export default function Home() {
         </div>
         <div className="hh-mark"><Mark /></div>
       </section>
+      <div className="hub-note"><b>Novidade:</b> <b>Planejamento Estratégico</b> e <b>Memória Institucional</b> são as abas novas do Hub. Estão marcadas com “Novo” no menu e nos cartões abaixo.</div>
       {GRUPOS.map((g) => {
         const mods = MODULES.filter((m) => m.grupo === g.id); if (!mods.length) return null;
         return (
@@ -20,7 +21,7 @@ export default function Home() {
             <div className="hub-cards">
               {mods.map((m) => (
                 <a key={m.id} href={`#/${m.path}`} className="hub-card mod" style={{ '--mc': m.cor, textDecoration: 'none', color: 'inherit' }}>
-                  <div className="top"><span className="mod-ic"><Icon name={m.icon} /></span>{m.selo === 'mvp' && <span className="hub-pill soon">Prévia (MVP)</span>}</div>
+                  <div className="top"><span className="mod-ic"><Icon name={m.icon} /></span>{m.selo === 'mvp' && <span className="hub-pill soon">Prévia (MVP)</span>}{m.novo && <span className="hub-pill ok">Novo</span>}</div>
                   <h3>{m.nome}</h3><p>{m.desc}</p>
                   <span className="cta">Abrir módulo →</span>
                 </a>))}

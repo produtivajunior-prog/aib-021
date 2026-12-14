@@ -12,7 +12,6 @@ export default function Visao() {
   const jantares = por('jantar').filter((r) => aberto(r) && r.campos.dataPrevista >= hoje).sort((a, b) => a.campos.dataPrevista.localeCompare(b.campos.dataPrevista));
   const eng = por('engajamento').sort((a, b) => b.data.localeCompare(a.data)).slice(0, 5);
   const engMes = por('engajamento').filter((r) => r.campos.mesRef === mAtual);
-  const pend = por('pendencia').filter((r) => aberto(r));
   const alertas = regs.filter((r) => aberto(r) && alertasDe(r, hoje).length).flatMap((r) => alertasDe(r, hoje).map((a) => ({ r, a }))).sort((x, y) => (x.a.nivel === 'red' ? 0 : 1) - (y.a.nivel === 'red' ? 0 : 1));
   const prazos = regs.filter((r) => aberto(r)).map((r) => ({ r, p: r.tipo === 'raf' || r.tipo === 'jantar' ? r.campos.dataPrevista : r.tipo === 'reconhecimento' ? (r.status === 'aguardando_solicitacao' ? prazoRec(r) : null) : r.campos.prazo })).filter((x) => x.p && x.p >= hoje && x.p <= addDays(hoje, 21)).sort((a, b) => a.p.localeCompare(b.p));
   const decs = por('decisao').sort((a, b) => b.data.localeCompare(a.data)).slice(0, 4);
@@ -33,7 +32,6 @@ export default function Visao() {
         <Kpi label="Próximas RAFs" value={rafs.length} hint={rafs[0] ? `a próxima em ${fmtData(rafs[0].campos.dataPrevista)}` : 'nenhuma prevista'} tone="#10b981" onClick={() => setPagina('proj')} />
         <Kpi label="Jantares previstos" value={jantares.length} hint={jantares[0] ? `o próximo em ${fmtData(jantares[0].campos.dataPrevista)}` : 'nenhum previsto'} tone="#10b981" onClick={() => setPagina('proj')} />
         <Kpi label={`Engajamento em ${monthLabel(mAtual)}`} value={`${engMes.length} solicitação(ões)`} hint="neste mês" tone="#7e3ff2" onClick={() => setPagina('eng')} />
-        <Kpi label="Pendências em aberto" value={pend.length} hint={`${pend.filter((r) => alertasDe(r, hoje).some((a) => a.nivel === 'red')).length} atrasada(s)`} tone={pend.some((r) => alertasDe(r, hoje).some((a) => a.nivel === 'red')) ? '#ef4444' : '#f59e0b'} onClick={() => setPagina('pend')} />
       </div>
 
       <div className="two">
@@ -61,9 +59,6 @@ export default function Visao() {
       </div>
 
       <div className="two">
-        <Sec title="Pendências institucionais em aberto" action={<Btn variant="ghost" onClick={() => setPagina('pend')}>Ver pendências →</Btn>}>
-          <Card>{pend.length === 0 ? <Empty>Sem pendências.</Empty> : pend.map((r) => <LinhaReg key={r.id} r={r} extra={<span className="small muted">{r.responsavel?.replace(' (demo)', '')} · {r.campos.prazo ? fmtData(r.campos.prazo) : 'sem prazo'}</span>} />)}</Card>
-        </Sec>
         <Sec title="Decisões e atualizações recentes" action={<Btn variant="ghost" onClick={() => setPagina('dec')}>Ver decisões →</Btn>}>
           <Card>{decs.map((r) => <LinhaReg key={r.id} r={r} extra={<span className="small muted">{fmtData(r.data)}</span>} />)}</Card>
         </Sec>

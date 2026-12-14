@@ -12,7 +12,7 @@ const NUCCOR = { pres: '#0f766e', gp: '#2a8fbd', com: '#f59e0b', proj: '#7e3ff2'
 export default function Paineis() {
   const { regs, hoje, isVP, perfil } = useMi();
   const por = (t) => regs.filter((r) => r.tipo === t); const cnt = (l, st) => l.filter((r) => r.status === st).length;
-  const raf = por('raf'); const jan = por('jantar'); const eng = por('engajamento'); const pen = por('pendencia'); const dec = por('decisao');
+  const raf = por('raf'); const jan = por('jantar'); const eng = por('engajamento'); const dec = por('decisao');
   const mAtual = monthKey(hoje); const meses = Array.from({ length: 6 }, (_, i) => addMonths(mAtual, i - 5)); const meses12 = Array.from({ length: 12 }, (_, i) => addMonths(mAtual, i - 11));
   const nucs = NUCLEOS.filter((n) => n.id !== 'vp' && (isVP || n.id === perfil.nucleoId));
   const janReal = jan.filter((r) => r.status === 'realizado'); const comValor = janReal.filter((r) => num(r.campos.valorGasto) !== null);
@@ -39,7 +39,6 @@ export default function Paineis() {
       </Sec>
 
       <div className="two">
-        <Sec title="Pendências institucionais por situação"><Card className="pad"><Barras itens={[['aberta', 'Em aberto'], ['andamento', 'Em andamento'], ['aguardando_terceiros', 'Aguardando terceiros'], ['concluida', 'Concluídas']].map(([k, n]) => ({ nome: n, n: cnt(pen, k), cor: STATUS[k].color })).concat([{ nome: 'Atrasadas', n: pen.filter((r) => aberto(r) && alertasDe(r, hoje).some((a) => a.nivel === 'red')).length, cor: '#ef4444' }])} /></Card></Sec>
         <Sec title="Decisões registradas por mês"><Card className="pad"><BarChart compact money={false} height={190} labels={meses12.map(monthLabel)} series={[{ name: 'Decisões', color: '#2a8fbd', values: meses12.map((m) => dec.filter((r) => r.data.slice(0, 7) === m).length) }]} />
           <p className="small muted">{dec.filter((r) => r.data.slice(0, 7) < meses12[0]).length} decisão(ões) mais antiga(s) (gestões anteriores) não aparecem no gráfico, mas continuam na busca.</p></Card></Sec>
       </div>

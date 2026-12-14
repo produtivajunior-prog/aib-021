@@ -12,6 +12,7 @@ export default function AreaMembros({ sair }) {
         <button className="hub-btn ghost" onClick={sair}><Icon name="swap" />Trocar ambiente</button>
       </header>
       <main className="mem-main">
+        <div className="hub-note warn" style={{ margin: "16px 0 0" }}><b>Informações fictícias.</b> Tudo o que aparece aqui é exemplo para demonstração.</div>
         <div className="mem-hero"><h1>O que você precisa fazer hoje?</h1><p>Acesse os formulários e ferramentas relacionados à Vice-Presidência. Os formulários abaixo enviam direto à VP; os demais cards abrem a ferramenta correspondente.</p></div>
         <FormulariosMembro />
         {MEMBROS.map((g) => (

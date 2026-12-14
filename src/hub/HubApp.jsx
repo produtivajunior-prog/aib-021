@@ -39,7 +39,7 @@ export default function HubApp() {
           {GRUPOS.map((g) => (
             <div key={g.id}><div className="hub-label sp">{g.nome}</div>
               {MODULES.filter((m) => m.grupo === g.id).map((m) => (
-                <a key={m.id} className={'hub-item' + (mod?.id === m.id ? ' on' : '')} href={`#/${m.path}`}><Icon name={m.icon} />{m.nome}{m.selo === 'mvp' && <span className="soon">MVP</span>}</a>))}
+                <a key={m.id} className={'hub-item' + (mod?.id === m.id ? ' on' : '')} href={`#/${m.path}`}><Icon name={m.icon} />{m.nome}{m.selo === 'mvp' && <span className="soon">MVP</span>}{m.novo && <span className="soon novo">Novo</span>}</a>))}
             </div>))}
         </nav>
         <div className="hub-foot">Hub da VP · Vice-Presidência<br />Protótipo com dados demonstrativos</div>
@@ -50,6 +50,7 @@ export default function HubApp() {
           <div className="row-r"><span className="hub-chip">Ambiente da VP · demonstração</span><button className="hub-btn ghost sm" onClick={() => escolher(null)}><Icon name="swap" />Trocar ambiente</button></div>
         </header>
         <div className="hub-content">
+          <div className="hub-note warn"><b>Informações fictícias.</b> Todos os nomes, valores e registros deste Hub são exemplos para demonstração. Nada aqui é dado real.</div>
           {!mod && <Home />}
           {mod && Comp && <Suspense fallback={<p className="hub-sub">Carregando módulo…</p>}><Comp /></Suspense>}
         </div>
