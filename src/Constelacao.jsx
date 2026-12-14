@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
-import { useApp, STATUS } from './store.jsx';
-import { StatusBadge } from './ui.jsx';
+import { useApp, STATUS, NIVEL, fmtNum } from './store.jsx';
+import { StatusBadge, Sinal, StackBar } from './ui.jsx';
 
 const W = 1000, H = 600, CX = 500, CY = 300;
 
 export default function Constelacao() {
-  const { s, perfil, isDir, canSee, setTab, setSel, toastMsg, nucleoNome } = useApp();
+  const { s, perfil, isDir, canSee, setTab, setSel, toastMsg, nucleoNome, saude, indicadores } = useApp();
   const [hover, setHover] = useState(null);
   const [iniHover, setIniHover] = useState(null);
 
@@ -32,9 +32,10 @@ export default function Constelacao() {
     return { cs, risco };
   };
 
-  // contagens da barra lateral secundária
-  const visCs = s.contribs.filter((c) => canSee(c.nucleoId));
-  const count = (st) => visCs.filter((c) => c.status === st).length;
+  // contagens da barra lateral secundária: núcleos por sinal
+  const vis = s.nucleos.filter((n) => canSee(n.id));
+  const nv = (lv) => vis.filter((n) => saude(n.id).level === lv).length;
+  const metasPend = indicadores.filter((i) => canSee(i.nucleoId) && i.focoId && (i.meta === null || i.meta === undefined)).length;
 
   const clickNucleo = (id) => {
     if (!canSee(id)) { toastMsg('Acesso restrito: você só abre o núcleo ao qual está vinculado'); return; }
@@ -47,12 +48,12 @@ export default function Constelacao() {
 
   return (
     <div className="const-wrap">
-      <aside className="mini-rail" title="Resumo do andamento">
-        <div title="Em risco"><span className="tri">▲</span><b>{count('em_risco')}</b></div>
-        <div title="Em andamento"><span className="dot" style={{ color: STATUS.em_andamento.color }}>●</span><b>{count('em_andamento')}</b></div>
-        <div title="Não iniciado"><span className="dot" style={{ color: STATUS.nao_iniciado.color }}>○</span><b>{count('nao_iniciado')}</b></div>
-        <div title="Concluído"><span className="dot" style={{ color: STATUS.concluido.color }}>✓</span><b>{count('concluido')}</b></div>
-        <small>{isDir ? 'objetivos de núcleos' : 'do seu núcleo'}</small>
+      <aside className="mini-rail" title="Resumo dos núcleos">
+        <div title="Núcleos fora do previsto"><span className="tri">▲</span><b>{nv('fora')}</b></div>
+        <div title="Núcleos em atenção"><span className="dot" style={{ color: NIVEL.atencao.color }}>●</span><b>{nv('atencao')}</b></div>
+        <div title="Núcleos no ritmo"><span className="dot" style={{ color: NIVEL.ok.color }}>✓</span><b>{nv('ok')}</b></div>
+        <div title="Metas a definir"><span className="dot" style={{ color: '#7c88a8' }}>○</span><b>{metasPend}</b></div>
+        <small>{isDir ? 'núcleos por sinal' : 'seu núcleo'}</small>
       </aside>
 
       <div className="const-main">
@@ -65,6 +66,9 @@ export default function Constelacao() {
             <span><i className="lg" style={{ background: '#fff' }} /> Objetivo institucional</span>
             <span><i className="lg ring" /> Núcleo</span>
             <span><i className="lg dash" /> Iniciativa conjunta</span>
+            <span><i className="lg" style={{ background: NIVEL.ok.color }} /> No ritmo</span>
+            <span><i className="lg" style={{ background: NIVEL.atencao.color }} /> Atenção</span>
+            <span><i className="lg" style={{ background: NIVEL.fora.color }} /> Fora do previsto</span>
           </div>
         </div>
 
@@ -117,17 +121,26 @@ export default function Constelacao() {
               const { cs, risco } = nucStatus(n.id);
               return (
                 <g key={n.id} className={'node' + (own ? '' : ' dim')} onMouseEnter={() => setHover({ t: 'n', id: n.id })} onMouseLeave={() => setHover(null)} onClick={() => clickNucleo(n.id)}>
-                  <circle cx={p.x} cy={p.y} r="30" fill="#0b1630" stroke={own ? '#22d3ee' : '#3a4a72'} strokeWidth={own ? 2 : 1} />
-                  {!isDir && own && <circle cx={p.x} cy={p.y} r="36" fill="none" stroke="#22d3ee" strokeOpacity=".4" strokeDasharray="3 4" />}
+                  {own && (() => {
+                    const sd = saude(n.id); const col = NIVEL[sd.level].color; const R = 34; const C = 2 * Math.PI * R;
+                    const f = sd.total ? sd.noRitmo / sd.total : 0;
+                    return (<>
+                      <circle cx={p.x} cy={p.y} r="42" fill={col} opacity=".12" />
+                      <circle cx={p.x} cy={p.y} r={R} fill="none" stroke="#1c2b4f" strokeWidth="5" />
+                      <circle cx={p.x} cy={p.y} r={R} fill="none" stroke={col} strokeWidth="5" strokeLinecap="round" strokeDasharray={`${C * f} ${C}`} transform={`rotate(-90 ${p.x} ${p.y})`} />
+                    </>);
+                  })()}
+                  <circle cx={p.x} cy={p.y} r="28" fill="#0b1630" stroke={own ? '#22d3ee' : '#3a4a72'} strokeWidth={own ? 1.2 : 1} />
+                  {!isDir && own && <circle cx={p.x} cy={p.y} r="48" fill="none" stroke="#22d3ee" strokeOpacity=".4" strokeDasharray="3 4" />}
                   <text x={p.x} y={p.y + 4} textAnchor="middle" className="svg-t sig">{n.sigla}</text>
-                  <text x={p.x} y={p.y + 50} textAnchor="middle" className="svg-t nuc">{n.nome}</text>
+                  <text x={p.x} y={p.y + 58} textAnchor="middle" className="svg-t nuc">{n.nome}</text>
                   {!own && <text x={p.x} y={p.y - 38} textAnchor="middle" className="svg-t">🔒</text>}
                   {own && cs.map((c, k) => {
                     // satélites no arco superior direito, longe do nome do núcleo
                     const a2 = (-70 + k * 28) * (Math.PI / 180);
-                    return <circle key={c.id} cx={p.x + 46 * Math.cos(a2)} cy={p.y + 46 * Math.sin(a2)} r="4" fill={c.status === 'nao_iniciado' ? 'none' : STATUS[c.status].color} stroke={STATUS[c.status].color} strokeWidth="1.5"><title>{c.nome}</title></circle>;
+                    return <circle key={c.id} cx={p.x + 56 * Math.cos(a2)} cy={p.y + 56 * Math.sin(a2)} r="4" fill={c.status === 'nao_iniciado' ? 'none' : STATUS[c.status].color} stroke={STATUS[c.status].color} strokeWidth="1.5"><title>{c.nome}</title></circle>;
                   })}
-                  {own && risco && <text x={p.x - 40} y={p.y - 24} className="svg-t alert">▲</text>}
+                  {own && risco && <text x={p.x - 50} y={p.y - 30} className="svg-t alert">▲</text>}
                 </g>
               );
             })}
@@ -161,6 +174,41 @@ export default function Constelacao() {
             )}
           </div>
         </div>
+
+        <section className="vista">
+          <div className="vista-h">
+            <div>
+              <h3>Gestão à vista · como está cada núcleo</h3>
+              <p className="muted small">Sinal calculado por contagem de indicadores: <b style={{ color: NIVEL.ok.color }}>No ritmo</b> = nenhum indicador em risco · <b style={{ color: NIVEL.atencao.color }}>Atenção</b> = 1 em risco · <b style={{ color: NIVEL.fora.color }}>Fora do previsto</b> = 2 ou mais em risco. Não há média entre unidades diferentes. Dados demonstrativos.</p>
+            </div>
+          </div>
+          <div className="vista-grid">
+            {[...s.nucleos].sort((a, b) => ['fora', 'atencao', 'ok'].indexOf(saude(a.id).level) - ['fora', 'atencao', 'ok'].indexOf(saude(b.id).level)).map((n) => {
+              if (!canSee(n.id)) return (
+                <div key={n.id} className="vcard lock" onClick={() => clickNucleo(n.id)}>
+                  <b>{n.nome}</b><span className="muted small">🔒 Sinais e indicadores restritos ao próprio núcleo e à diretoria autorizada.</span>
+                </div>
+              );
+              const sd = saude(n.id);
+              const fs = s.focos.filter((f) => f.nucleoId === n.id);
+              return (
+                <div key={n.id} className="vcard" style={{ '--c': NIVEL[sd.level].color }} onClick={() => clickNucleo(n.id)}>
+                  <div className="row-between"><b>{n.nome}</b><Sinal level={sd.level} /></div>
+                  <div><span className="big">{sd.noRitmo}</span><span className="muted"> de {sd.total} indicadores no ritmo</span></div>
+                  {sd.total > 0 && <StackBar counts={sd.counts} total={sd.total} />}
+                  {sd.risco.length > 0 && (
+                    <div className="riscos">
+                      {sd.risco.slice(0, 2).map((i) => <div key={i.id}><span>▲ {i.nome}</span><em>{i.tipo === 'qualitativo' ? i.atual : `${fmtNum(i.atual)}${i.meta != null ? ` / ${fmtNum(i.meta)}` : ''} ${i.unidade}`}</em></div>)}
+                    </div>
+                  )}
+                  {sd.semMeta > 0 && <span className="muted small">○ {sd.semMeta} meta(s) a definir no planejamento</span>}
+                  {fs.length > 0 ? <div className="foco-tags">{fs.map((f) => <span key={f.id}>{f.nome}</span>)}</div> : <span className="muted small">Foco permanente ainda não definido</span>}
+                  <span className="lnk small">Abrir núcleo →</span>
+                </div>
+              );
+            })}
+          </div>
+        </section>
         <p className="foot-note">{isDir ? 'Diretoria autorizada: sinalizadores de todos os núcleos.' : `Membro de ${nucleoNome(perfil.nucleoId)}: sinalizadores e detalhes apenas do seu núcleo; os demais aparecem apenas na estrutura.`}</p>
       </div>
     </div>

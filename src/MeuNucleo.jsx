@@ -1,13 +1,15 @@
-import { useApp, STATUS_ACAO, STATUS_PROPOSTA, fmtDate, pct } from './store.jsx';
-import { Btn, Card, Empty, Indicador, OrigemBadge, Progress, PropostaBadge, Restrito, Section, StatusBadge } from './ui.jsx';
+import { useApp, STATUS_ACAO, STATUS_PROPOSTA, fmtDate, fmtNum, pct, semMeta } from './store.jsx';
+import { Btn, Card, Empty, Indicador, OrigemBadge, Progress, PropostaBadge, Restrito, Section, StatusBadge, Sinal, StackBar } from './ui.jsx';
 
 export default function MeuNucleo() {
-  const { s, indicadores, isDir, perfil, sel, setSel, A, patch, nucleoNome, canSee, setTab } = useApp();
+  const { saude, s, indicadores, isDir, perfil, sel, setSel, A, patch, nucleoNome, canSee, setTab } = useApp();
   const nid = isDir ? sel.nucleoId : perfil.nucleoId;
   const n = s.nucleos.find((x) => x.id === nid) || s.nucleos[0];
 
   if (!canSee(n.id)) return <div className="page"><Restrito /></div>;
 
+  const sd = saude(n.id);
+  const focos = s.focos.filter((f) => f.nucleoId === n.id);
   const contribs = s.contribs.filter((c) => c.nucleoId === n.id);
   const inds = indicadores.filter((i) => i.nucleoId === n.id);
   const acoesPorContrib = (cid) => s.acoes.filter((a) => a.contribId === cid);
@@ -28,7 +30,7 @@ export default function MeuNucleo() {
 
       <Card className="nuc-head">
         <div className="row-between">
-          <div><div className="eixo">Meu Núcleo</div><h2>{n.nome}</h2></div>
+          <div><div className="eixo">Meu Núcleo</div><h2>{n.nome} <Sinal level={sd.level} /></h2></div>
           {isDir && <div className="inline"><Btn variant="mini ghost" onClick={() => A.editarNucleo(n)}>Editar núcleo</Btn><Btn variant="mini ghost" onClick={() => A.removerNucleo(n)}>Remover</Btn></div>}
         </div>
         <p>{n.desc}</p>
@@ -39,6 +41,28 @@ export default function MeuNucleo() {
           <div><span>Indicadores</span><b>{inds.length}</b></div>
         </div>
       </Card>
+
+      <Section title="Focos permanentes" sub="Áreas de atenção fixas do núcleo, definidas pela diretoria. Metas são ajustadas a cada ciclo no Planejamento Estratégico.">
+        {sd.total > 0 && <Card><div className="row-between"><b>Situação dos indicadores do núcleo</b><span className="muted small">{sd.noRitmo} de {sd.total} no ritmo{sd.semMeta ? ` · ${sd.semMeta} meta(s) a definir` : ''}</span></div><StackBar counts={sd.counts} total={sd.total} /></Card>}
+        <div className="grid-cards wide">
+          {focos.map((f) => {
+            const fi = indicadores.filter((i) => i.focoId === f.id);
+            return (
+              <Card key={f.id} className="foco">
+                <h4>{f.nome}<span className="fixo">foco fixo</span></h4>
+                <p className="muted small">{f.desc}</p>
+                <div className="mini-inds">
+                  {fi.map((i) => { const p = pct(i); return (
+                    <div key={i.id}><div className="row-between small"><span>{i.nome}</span><span className={semMeta(i) ? 'pend' : 'muted'} style={semMeta(i) ? { fontSize: 12 } : {}}>{p === null && !semMeta(i) ? i.atual : semMeta(i) ? `${fmtNum(i.atual)} ${i.unidade} · meta a definir` : `${fmtNum(i.atual)}/${fmtNum(i.meta)} ${i.unidade}`}</span></div>{p !== null && <Progress value={p} color={i.status === 'em_risco' ? '#ef4444' : i.status === 'concluido' ? '#34d399' : undefined} />}</div>
+                  ); })}
+                </div>
+                {isDir && <Btn variant="mini ghost" onClick={() => A.novoIndicador({ focoId: f.id, nucleoId: n.id })}>+ Indicador</Btn>}
+              </Card>
+            );
+          })}
+          {focos.length === 0 && <Empty>Este núcleo ainda não tem foco permanente. {isDir && <Btn variant="mini" onClick={() => A.novoFoco(n.id)}>+ Definir foco</Btn>}</Empty>}
+        </div>
+      </Section>
 
       <Section title="Objetivos do núcleo" sub="Desdobramentos de objetivos institucionais (Top-down) e propostas do próprio núcleo (Bottom-up)">
         <div className="grid-cards wide">
@@ -51,6 +75,7 @@ export default function MeuNucleo() {
                 <div className="row-between"><OrigemBadge origem={c.origem} /><StatusBadge value={c.status} small /></div>
                 <h4>{c.nome}</h4>
                 <p className="muted small">{c.desc}</p>
+                {c.focoId && <div className="muted small">Foco: <b>{s.focos.find((f) => f.id === c.focoId)?.nome}</b></div>}
                 <div className="muted small">
                   {obj ? <>Objetivo institucional: <b className="lnk" onClick={() => { setSel({ objetivoId: obj.id, sub: 'objetivos' }); setTab('planejamento'); }}>{obj.nome}</b></> : 'Objetivo próprio do núcleo (sem objetivo institucional vinculado)'}
                 </div>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { STATUS, STATUS_ACAO, STATUS_PROPOSTA, fmtDate, fmtNum, pct, useApp } from './store.jsx';
+import { STATUS, STATUS_ACAO, STATUS_PROPOSTA, fmtDate, fmtNum, pct, semMeta, useApp } from './store.jsx';
 
 export function Badge({ map = STATUS, value, small }) {
   const m = map[value] || { label: value, color: '#7c88a8' };
@@ -57,6 +57,7 @@ export function Indicador({ ind, canUpdate, canEditMeta }) {
   const [open, setOpen] = useState(false);
   const p = pct(ind);
   const q = ind.tipo === 'qualitativo';
+  const sm = semMeta(ind);
   const color = ind.status === 'em_risco' ? STATUS.em_risco.color : ind.status === 'concluido' ? STATUS.concluido.color : undefined;
   return (
     <div className="ind">
@@ -74,10 +75,11 @@ export function Indicador({ ind, canUpdate, canEditMeta }) {
         <>
           <div className="nums">
             <div><span className="muted">Resultado atual</span><b>{fmtNum(ind.atual)} <em>{ind.unidade}</em></b></div>
-            <div><span className="muted">Meta</span><b>{fmtNum(ind.meta)} <em>{ind.unidade}</em></b></div>
-            <div className="pc"><b>{p}%</b></div>
+            <div><span className="muted">Meta</span>{sm ? <b className="pend">a definir</b> : <b>{fmtNum(ind.meta)} <em>{ind.unidade}</em></b>}</div>
+            <div className="pc"><b>{sm ? '—' : `${p}%`}</b></div>
           </div>
-          <Progress value={p} color={color} />
+          <Progress value={sm ? 0 : p} color={color} />
+          {sm && <p className="pend-note">Meta a ser definida no Planejamento Estratégico</p>}
         </>
       )}
       <div className="ind-meta muted small">
@@ -86,7 +88,7 @@ export function Indicador({ ind, canUpdate, canEditMeta }) {
       </div>
       <div className="ind-actions">
         {canUpdate && <Btn variant="mini" onClick={() => A.atualizarIndicador(ind)}>Atualizar resultado</Btn>}
-        {canEditMeta && <Btn variant="mini ghost" onClick={() => A.editarMeta(ind)}>Editar meta</Btn>}
+        {canEditMeta && <Btn variant={sm ? 'mini primary' : 'mini ghost'} onClick={() => A.editarMeta(ind)}>{sm ? 'Definir meta' : 'Editar meta'}</Btn>}
         <Btn variant="mini ghost" onClick={() => setOpen(!open)}>Histórico ({ind.historico?.length || 0})</Btn>
       </div>
       {open && (
@@ -152,5 +154,23 @@ export function FormModal({ cfg, onClose }) {
         <div className="modal-f"><Btn type="button" variant="ghost" onClick={onClose}>Cancelar</Btn><Btn type="submit" variant="primary">{cfg.submitLabel || 'Salvar'}</Btn></div>
       </form>
     </div>
+  );
+}
+
+// ------- Sinal (semáforo) e barra empilhada de indicadores -------
+import { NIVEL } from './store.jsx';
+export function Sinal({ level }) {
+  const m = NIVEL[level];
+  return <span className="sinal" style={{ '--c': m.color }}><i />{m.label}</span>;
+}
+export function StackBar({ counts, total }) {
+  const seg = [['concluido', 'Meta atingida'], ['em_andamento', 'Em andamento'], ['em_risco', 'Em risco'], ['nao_iniciado', 'Não iniciado']];
+  return (
+    <>
+      <div className="stack-bar" title="Situação dos indicadores do núcleo">
+        {seg.map(([k]) => counts[k] > 0 && <span key={k} style={{ width: `${(counts[k] / total) * 100}%`, background: STATUS[k].color }} />)}
+      </div>
+      <div className="stack-leg">{seg.map(([k, l]) => counts[k] > 0 && <span key={k}><i style={{ background: STATUS[k].color }} />{counts[k]} {l.toLowerCase()}</span>)}</div>
+    </>
   );
 }

@@ -93,7 +93,7 @@ export function seed() {
     { id: 'c16', objetivoId: null, nucleoId: 'cs', origem: 'bottom-up', nome: 'Criar uma pesquisa de satisfação pós-projeto', desc: 'Ouvir os clientes ao final de cada projeto.', responsavel: 'Gabriela L. (demo)', prazo: '2027-05-15', status: 'nao_iniciado' },
   ];
 
-  const ind = (id, o) => ({ tipo: 'quantitativo', inicial: 0, historico: [], contribId: null, iniciativaId: null, objetivoId: null, nucleoId: null, ...o, id });
+  const ind = (id, o) => ({ tipo: 'quantitativo', inicial: 0, historico: [], contribId: null, iniciativaId: null, objetivoId: null, focoId: null, nucleoId: null, ...o, id });
   const indicadores = [
     ind('i1', { contribId: 'c1', nucleoId: 'gp', nome: 'Cursos diferentes representados entre os membros', desc: 'Quantidade de cursos distintos com ao menos um membro ativo.', meta: 12, inicial: 7, atual: 9, unidade: 'cursos', responsavel: 'Carla T. (demo)', prazo: '2027-06-30', freq: 'Mensal', status: 'em_andamento', historico: [{ data: '2026-10-15', valor: 7, obs: 'Medição inicial' }, { data: '2026-11-15', valor: 8, obs: '' }, { data: '2026-12-10', valor: 9, obs: 'Novos membros do último processo' }] }),
     ind('i2', { contribId: 'c1', nucleoId: 'gp', nome: 'Participação do curso mais numeroso', desc: 'Percentual de membros que vêm do curso com mais representantes. Quanto menor, melhor.', meta: 35, inicial: 52, atual: 48, unidade: '%', responsavel: 'Carla T. (demo)', prazo: '2027-06-30', freq: 'Mensal', status: 'em_andamento', historico: [{ data: '2026-10-15', valor: 52, obs: 'Medição inicial' }, { data: '2026-12-10', valor: 48, obs: '' }] }),
@@ -122,6 +122,45 @@ export function seed() {
     ind('i21', { contribId: 'c13', nucleoId: 'vice', nome: 'Relatórios financeiros entregues à diretoria', desc: 'Relatórios mensais entregues.', meta: 6, atual: 0, unidade: 'relatórios', responsavel: 'Bruno M. (demo)', prazo: '2027-06-30', freq: 'Mensal', status: 'nao_iniciado' }),
     ind('i22', { contribId: 'c14', nucleoId: 'com', nome: 'Contratos fechados no semestre', desc: 'Novos contratos assinados.', meta: 20, atual: 0, unidade: 'contratos', responsavel: 'Diego R. (demo)', prazo: '2027-06-30', freq: 'Mensal', status: 'nao_iniciado' }),
   ];
+
+
+  // ---------- Focos permanentes (macro, fixos em cada núcleo) ----------
+  const focos = [
+    { id: 'f1', nucleoId: 'pres', nome: 'Fortalecimento institucional', desc: 'Manter a Produtiva Jr. forte e conhecida dentro e fora da universidade.' },
+    { id: 'f2', nucleoId: 'pres', nome: 'Construção de eventos', desc: 'Planejar e realizar os eventos da empresa a cada ciclo.' },
+    { id: 'f3', nucleoId: 'vice', nome: 'Saúde financeira e equilíbrio de caixa', desc: 'Garantir que o caixa da empresa esteja equilibrado ao longo da gestão.' },
+    { id: 'f4', nucleoId: 'vice', nome: 'Efetividade estratégica', desc: 'Fazer com que o planejamento estratégico seja acompanhado e realmente executado.' },
+    { id: 'f5', nucleoId: 'cs', nome: 'Atenção ao cliente', desc: 'Cuidar da experiência do cliente durante e depois dos projetos.' },
+    { id: 'f6', nucleoId: 'gp', nome: 'Integração', desc: 'Receber bem e integrar rapidamente os novos membros.' },
+    { id: 'f7', nucleoId: 'gp', nome: 'Engajamento', desc: 'Manter os membros motivados e participativos.' },
+    { id: 'f8', nucleoId: 'gp', nome: 'Desenvolvimento', desc: 'Capacitar e desenvolver os membros.' },
+    { id: 'f9', nucleoId: 'gp', nome: 'Diversificação', desc: 'Ampliar a variedade de cursos e perfis entre os membros.' },
+  ];
+  // Fixos não definidos por você: Comercial, CIEP e CIT ficam sem foco até a diretoria cadastrar.
+  const fmap = { c1: 'f9', c2: 'f9', c3: 'f9', c4: 'f1', c6: 'f2', c10: 'f5', c13: 'f3' };
+  contribs.forEach((c) => { if (fmap[c.id]) c.focoId = fmap[c.id]; });
+
+  const F = (id, focoId, nucleoId, nome, desc, o) => ind(id, { focoId, nucleoId, nome, desc, responsavel: 'Resp. do núcleo (demo)', prazo: '2027-06-30', freq: 'Mensal', ...o });
+  indicadores.push(
+    F('i30', 'f1', 'pres', 'Parcerias institucionais formalizadas', 'Parcerias assinadas com entidades da universidade.', { unidade: 'parcerias', meta: null, atual: 1, status: 'em_andamento', freq: 'Trimestral', historico: [{ data: '2026-11-30', valor: 1, obs: '' }] }),
+    F('i31', 'f1', 'pres', 'Presença em eventos externos da universidade', 'Eventos externos em que a empresa esteve representada.', { unidade: 'eventos', meta: 8, atual: 5, status: 'em_andamento' }),
+    F('i32', 'f2', 'pres', 'Eventos realizados no ciclo', 'Eventos concluídos neste ciclo.', { unidade: 'eventos', meta: 4, atual: 1, status: 'em_andamento', freq: 'Por edição do evento' }),
+    F('i33', 'f2', 'pres', 'Eventos com planejamento aprovado', 'Eventos com escopo, data e responsáveis definidos.', { unidade: 'eventos', meta: 4, atual: 2, status: 'em_andamento' }),
+    F('i34', 'f3', 'vice', 'Cobertura do caixa planejado', 'Equilíbrio de caixa: quanto do caixa planejado está realmente disponível.', { unidade: '%', inicial: 70, meta: 100, atual: 92, status: 'em_risco', historico: [{ data: '2026-11-30', valor: 95, obs: '' }, { data: '2026-12-10', valor: 92, obs: 'Atraso em recebimentos' }] }),
+    F('i35', 'f3', 'vice', 'Meses com caixa positivo', 'Meses do ciclo fechados com caixa positivo.', { unidade: 'meses', meta: 6, atual: 5, status: 'em_andamento' }),
+    F('i36', 'f4', 'vice', 'Objetivos estratégicos com acompanhamento em dia', 'Percentual de objetivos com resultados atualizados dentro da frequência combinada.', { unidade: '%', meta: null, atual: 58, status: 'em_andamento' }),
+    F('i37', 'f4', 'vice', 'Rituais de acompanhamento estratégico realizados', 'Reuniões de acompanhamento realizadas.', { unidade: 'rituais', meta: 12, atual: 9, status: 'em_andamento', freq: 'Quinzenal' }),
+    F('i38', 'f5', 'cs', 'Projetos pausados', 'Projetos parados no momento. Quanto menor, melhor.', { unidade: 'projetos', inicial: 6, meta: 1, atual: 4, status: 'em_risco', freq: 'Quinzenal', historico: [{ data: '2026-11-15', valor: 6, obs: 'Medição inicial' }, { data: '2026-12-10', valor: 4, obs: 'Dois retomados' }] }),
+    F('i39', 'f5', 'cs', 'Nota de satisfação do cliente', 'Nota média dada pelos clientes ao final do projeto (0 a 10).', { unidade: 'pontos', meta: null, atual: 8.1, status: 'em_andamento' }),
+    F('i40', 'f6', 'gp', 'Novos membros integrados em até 30 dias', 'Percentual de novos membros que concluíram a integração no prazo.', { unidade: '%', inicial: 50, meta: 90, atual: 76, status: 'em_andamento' }),
+    F('i41', 'f7', 'gp', 'Índice de engajamento dos membros', 'Pontuação média da pesquisa de engajamento (0 a 10).', { unidade: 'pontos', meta: null, atual: 7.2, status: 'em_andamento', freq: 'Trimestral' }),
+    F('i42', 'f8', 'gp', 'Horas de capacitação por membro', 'Média de horas de treinamento por membro no ciclo.', { unidade: 'horas', meta: 20, atual: 11, status: 'em_andamento' }),
+    F('i43', 'f9', 'gp', 'Novos membros de cursos ainda sem representantes', 'Quantos membros novos vieram de cursos que ainda não estavam representados.', { unidade: 'membros', meta: 5, atual: 2, status: 'em_andamento' }),
+  );
+  // Sinais demonstrativos: quem está bem, em atenção ou fora do previsto
+  const setSt = (id, st) => { indicadores.find((i) => i.id === id).status = st; };
+  setSt('i17', 'em_risco'); // CS
+  setSt('i22', 'em_risco'); // Comercial
 
   const iniciativas = [
     {
@@ -159,5 +198,5 @@ export function seed() {
     { id: 'p6', nome: 'Calendário compartilhado de eventos dos núcleos', nucleoId: 'pres', desc: 'Calendário único para evitar conflitos de agenda.', problema: 'Eventos de núcleos diferentes se sobrepõem.', justificativa: 'Melhora a participação.', resultado: 'Menos conflitos de agenda.', indicadores: 'Conflitos de agenda registrados', responsavel: 'Ana S. (demo)', prazo: '2027-03-31', status: 'enviada' },
   ];
 
-  return { nucleos, objetivos, contribs, indicadores, iniciativas, acoes, propostas };
+  return { nucleos, objetivos, contribs, indicadores, iniciativas, acoes, propostas, focos };
 }

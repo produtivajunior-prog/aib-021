@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useApp, STATUS, STATUS_PROPOSTA, STATUS_ACAO, fmtDate, pct } from './store.jsx';
+import { useApp, STATUS, STATUS_PROPOSTA, STATUS_ACAO, fmtDate, pct, semMeta } from './store.jsx';
 import { Btn, Card, Filter, Indicador, OrigemBadge, Progress, PropostaBadge, Restrito, Section, StatusBadge, Empty } from './ui.jsx';
 
 const statusOpts = (m) => Object.entries(m).map(([value, v]) => ({ value, label: v.label }));
@@ -271,9 +271,69 @@ function PropostasView() {
   );
 }
 
+
+// ================= Focos permanentes dos núcleos =================
+function FocosView() {
+  const { s, indicadores, isDir, A, canSee } = useApp();
+  const [fn, setFn] = useState('');
+  const nucs = s.nucleos.filter((n) => !fn || n.id === fn);
+  const pend = indicadores.filter((i) => i.focoId && semMeta(i) && canSee(i.nucleoId));
+  return (
+    <>
+      <Card className="howto">
+        <h3>Como funciona: do foco fixo até o sinal na Constelação</h3>
+        <p className="muted small">Os <b>focos</b> são permanentes: acompanham o núcleo em toda gestão. O que muda a cada ciclo é a <b>meta</b>, e ela é definida aqui, no planejamento.</p>
+        <div className="steps">
+          <div className="step"><div className="n">1</div><b>Foco permanente</b><p>Área de atenção fixa do núcleo. Já vem cadastrada. Ex.: CS → Atenção ao cliente.</p></div>
+          <div className="step"><div className="n">2</div><b>Indicador</b><p>O que será medido para saber se o foco vai bem. Ex.: Projetos pausados.</p></div>
+          <div className="step hl"><div className="n">3</div><b>Meta do ciclo (a definir)</b><p>Valor que a gestão quer alcançar. Enquanto vazia, aparece “meta a definir”. Ex.: baixar de 6 para 1.</p></div>
+          <div className="step"><div className="n">4</div><b>Acompanhamento e sinal</b><p>O núcleo atualiza o resultado. A barra e o sinal (verde, amarelo, vermelho) aparecem na Constelação.</p></div>
+        </div>
+        <div className="example">Exemplo: <b>CS</b> › foco <b>Atenção ao cliente</b> › indicador <b>Projetos pausados</b> › meta <b>1</b> (partindo de 6) › resultado atual <b>4</b> › <span style={{ color: '#fca5a5' }}>sinal: em risco</span></div>
+      </Card>
+
+      {pend.length > 0 && (
+        <div className="callout" style={{ background: '#2a200a', borderColor: '#7a5a12', color: '#fde68a' }}>
+          ○ <b>{pend.length} meta(s) aguardando definição no planejamento.</b> {isDir ? 'Clique para definir:' : 'A diretoria define as metas do ciclo:'}
+          <div className="pend-list">{pend.map((i) => <button key={i.id} className="chip" onClick={() => isDir && A.editarMeta(i)}>{i.nome}</button>)}</div>
+        </div>
+      )}
+
+      <div className="toolbar">
+        {isDir && <Filter label="Núcleo" value={fn} onChange={setFn} options={s.nucleos.map((n) => ({ value: n.id, label: n.nome }))} />}
+        <div className="grow" />
+        {isDir && <Btn variant="primary" onClick={() => A.novoFoco(fn)}>+ Novo foco permanente</Btn>}
+      </div>
+
+      {nucs.map((n) => {
+        const fs = s.focos.filter((f) => f.nucleoId === n.id);
+        if (!canSee(n.id)) return <Card key={n.id}><div className="row-between"><h4>{n.nome}</h4><span className="muted small">🔒 restrito</span></div></Card>;
+        return (
+          <Section key={n.id} title={n.nome} sub={fs.length ? `${fs.length} foco(s) permanente(s)` : 'Foco permanente ainda não definido'}>
+            {fs.length === 0 && <Empty>Sem foco permanente. {isDir && <Btn variant="mini" onClick={() => A.novoFoco(n.id)}>+ Definir foco</Btn>}</Empty>}
+            {fs.map((f) => {
+              const inds = indicadores.filter((i) => i.focoId === f.id);
+              return (
+                <Card key={f.id} className="foco">
+                  <div className="row-between">
+                    <div><h4>{f.nome}<span className="fixo">foco fixo</span></h4><p className="muted small">{f.desc}</p></div>
+                    {isDir && <div className="inline"><Btn variant="mini ghost" onClick={() => A.editarFoco(f)}>Editar foco</Btn><Btn variant="mini" onClick={() => A.novoIndicador({ focoId: f.id, nucleoId: n.id })}>+ Indicador</Btn></div>}
+                  </div>
+                  <div className="grid-cards tight">{inds.map((i) => <Indicador key={i.id} ind={i} canUpdate canEditMeta={isDir} />)}</div>
+                  {inds.length === 0 && <Empty>Nenhum indicador ainda. {isDir && 'Cadastre o que será medido; a meta pode ficar para depois.'}</Empty>}
+                </Card>
+              );
+            })}
+          </Section>
+        );
+      })}
+    </>
+  );
+}
+
 export default function Planejamento() {
   const { sel, setSel, isDir } = useApp();
-  const subs = [['objetivos', 'Objetivos institucionais'], ['iniciativas', 'Iniciativas conjuntas'], ['propostas', 'Propostas Bottom-up']];
+  const subs = [['objetivos', 'Objetivos institucionais'], ['focos', 'Focos dos núcleos'], ['iniciativas', 'Iniciativas conjuntas'], ['propostas', 'Propostas Bottom-up']];
   return (
     <div className="page">
       <div className="page-h">
@@ -283,6 +343,7 @@ export default function Planejamento() {
         {subs.map(([k, l]) => <button key={k} className={sel.sub === k ? 'on' : ''} onClick={() => setSel({ sub: k, objetivoId: null, iniciativaId: null })}>{l}</button>)}
       </div>
       {sel.sub === 'objetivos' && (sel.objetivoId ? <ObjetivoDetalhe id={sel.objetivoId} /> : <ObjetivosLista />)}
+      {sel.sub === 'focos' && <FocosView />}
       {sel.sub === 'iniciativas' && <IniciativasView />}
       {sel.sub === 'propostas' && <PropostasView />}
     </div>

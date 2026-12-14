@@ -3,11 +3,11 @@ import { seed, EIXOS, FREQUENCIAS, STATUS, STATUS_ACAO, STATUS_PROPOSTA } from '
 
 const Ctx = createContext(null);
 export const useApp = () => useContext(Ctx);
-const KEY = 'hub-estrategia-demo-v1';
+const KEY = 'hub-estrategia-demo-v2';
 export const uid = (p) => p + Math.random().toString(36).slice(2, 8);
 
 export const fmtDate = (d) => (d ? d.split('-').reverse().join('/') : '—');
-export const fmtNum = (n) => (typeof n === 'number' ? n.toLocaleString('pt-BR') : n);
+export const fmtNum = (n) => (typeof n === 'number' ? n.toLocaleString('pt-BR') : n ?? '—');
 const opts = (obj) => Object.entries(obj).map(([value, v]) => ({ value, label: v.label }));
 
 // Indicador espelho: lê dados de outro indicador (sem duplicar cadastro)
@@ -16,8 +16,22 @@ export function resolveInd(all, i) {
   const src = all.find((x) => x.id === i.espelho);
   return src ? { ...i, atual: src.atual, inicial: src.inicial, meta: i.meta ?? src.meta, historico: src.historico, status: src.status } : i;
 }
+export const semMeta = (i) => i.tipo !== 'qualitativo' && (i.meta === null || i.meta === undefined || i.meta === '');
+export const NIVEL = {
+  ok: { label: 'No ritmo', color: '#34d399' },
+  atencao: { label: 'Atenção', color: '#f59e0b' },
+  fora: { label: 'Fora do previsto', color: '#ef4444' },
+};
+// Sinal do núcleo: contagem simples de indicadores em risco (sem somar nem tirar média entre unidades)
+export function saudeNucleo(inds, nid) {
+  const mine = inds.filter((i) => i.nucleoId === nid && !i.espelho);
+  const c = { concluido: 0, em_andamento: 0, em_risco: 0, nao_iniciado: 0 };
+  mine.forEach((i) => { c[i.status] = (c[i.status] || 0) + 1; });
+  const level = c.em_risco >= 2 ? 'fora' : c.em_risco === 1 ? 'atencao' : 'ok';
+  return { level, counts: c, total: mine.length, risco: mine.filter((i) => i.status === 'em_risco'), semMeta: mine.filter(semMeta).length, noRitmo: c.concluido + c.em_andamento };
+}
 export function pct(i) {
-  if (i.tipo === 'qualitativo') return null;
+  if (i.tipo === 'qualitativo' || semMeta(i)) return null;
   const a = Number(i.atual), m = Number(i.meta), ini = Number(i.inicial || 0);
   if (m === ini) return a >= m ? 100 : 0;
   return Math.max(0, Math.min(100, Math.round(((a - ini) / (m - ini)) * 100)));
@@ -119,7 +133,7 @@ export function AppProvider({ children }) {
           { key: 'tipo', label: 'Tipo', type: 'select', options: [{ value: 'quantitativo', label: 'Quantitativo (número)' }, { value: 'qualitativo', label: 'Qualitativo (texto)' }], half: true },
           { key: 'unidade', label: 'Unidade de medida', type: 'text', placeholder: 'ex.: pessoas, %, horas', half: true, showIf: (v) => v.tipo !== 'qualitativo' },
           { key: 'inicial', label: 'Valor de partida', type: 'number', half: true, showIf: (v) => v.tipo !== 'qualitativo' },
-          { key: 'meta', label: 'Meta (editável depois)', type: 'text', half: true, required: true },
+          { key: 'meta', label: ctx.focoId ? 'Meta (deixe vazio para definir no planejamento)' : 'Meta (editável depois)', type: 'text', half: true, required: !ctx.focoId },
           { key: 'atual', label: 'Resultado atual', type: 'text', half: true },
           ...(needNuc ? [{ key: 'nucleoId', label: 'Núcleo responsável', type: 'select', options: nucOpts, required: true, half: true }] : []),
           person, prazo,
@@ -130,9 +144,9 @@ export function AppProvider({ children }) {
         onSubmit: (v) => {
           const q = v.tipo !== 'qualitativo';
           add('indicadores', {
-            ...v, id: uid('i'), historico: [], contribId: ctx.contribId || null, objetivoId: ctx.objetivoId || null, iniciativaId: ctx.iniciativaId || null,
+            ...v, id: uid('i'), historico: [], contribId: ctx.contribId || null, objetivoId: ctx.objetivoId || null, iniciativaId: ctx.iniciativaId || null, focoId: ctx.focoId || null,
             nucleoId: v.nucleoId || ctx.nucleoId || null, unidade: q ? v.unidade || '' : '—',
-            meta: q ? Number(v.meta) : v.meta, atual: q ? Number(v.atual || 0) : v.atual || 'Não iniciado', inicial: Number(v.inicial || 0),
+            meta: q ? (v.meta === '' || v.meta == null ? null : Number(v.meta)) : v.meta, atual: q ? Number(v.atual || 0) : v.atual || 'Não iniciado', inicial: Number(v.inicial || 0),
           });
           close(); toastMsg('Indicador cadastrado');
         },
@@ -281,6 +295,26 @@ export function AppProvider({ children }) {
     setEntregaStatus(iniId, nucleoId, idx, status) {
       setS((p) => ({ ...p, iniciativas: p.iniciativas.map((x) => x.id !== iniId ? x : { ...x, participacoes: x.participacoes.map((q) => q.nucleoId !== nucleoId ? q : { ...q, entregas: q.entregas.map((e, k) => (k === idx ? { ...e, status } : e)) }) }) }));
     },
+    novoFoco(nucleoId) {
+      openForm({
+        title: 'Novo foco permanente', submitLabel: 'Cadastrar foco',
+        fields: [
+          { key: 'nucleoId', label: 'Núcleo', type: 'select', options: nucOpts, required: true },
+          { key: 'nome', label: 'Nome do foco', type: 'text', required: true },
+          { key: 'desc', label: 'Para que serve', type: 'textarea' },
+        ],
+        initial: { nucleoId: nucleoId || '' },
+        onSubmit: (v) => { add('focos', { ...v, id: uid('f') }); close(); toastMsg('Foco cadastrado'); },
+      });
+    },
+    editarFoco(f) {
+      openForm({
+        title: 'Editar foco', submitLabel: 'Salvar',
+        fields: [{ key: 'nome', label: 'Nome do foco', type: 'text', required: true }, { key: 'desc', label: 'Para que serve', type: 'textarea' }],
+        initial: f,
+        onSubmit: (v) => { patch('focos', f.id, v); close(); toastMsg('Foco atualizado'); },
+      });
+    },
     editarNucleo(n) {
       openForm({
         title: n ? 'Editar núcleo' : 'Novo núcleo', submitLabel: 'Salvar',
@@ -307,7 +341,8 @@ export function AppProvider({ children }) {
     },
   };
 
-  const value = { s, indicadores, setS, perfil, setPerfil, tab, setTab, sel, setSel, isDir, canSee, nucleoNome, add, patch, remove, reset, A, modal, close, toast, toastMsg };
+  const saude = (nid) => saudeNucleo(indicadores, nid);
+  const value = { saude, s, indicadores, setS, perfil, setPerfil, tab, setTab, sel, setSel, isDir, canSee, nucleoNome, add, patch, remove, reset, A, modal, close, toast, toastMsg };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
