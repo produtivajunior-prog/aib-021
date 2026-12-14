@@ -28,3 +28,12 @@ src/
 1. Crie `src/modules/<nome>/index.jsx` exportando o componente do módulo (com seu CSS raiz próprio).
 2. Em `src/hub/modules.js`, troque `component: null` pelo `lazy(() => import(...))` do módulo (ou adicione uma nova entrada).
 3. Pronto: menu, página inicial e rota passam a incluí-lo.
+
+## Módulo Memória Institucional (`src/modules/memoria/`)
+
+Hub de Gestão e Memória Institucional. Dados e estilos independentes (`hubvp.memoria.v1`, classe `.mi-root`).
+- `constants.js`: categorias, tipos de acontecimento e campos de cada tipo. `logic.js`: regras (atraso, pendências, diferenças de histórico).
+- `store.jsx`: estado, permissões por perfil e ações (criar, atualizar preservando histórico, importar sem duplicar).
+- Telas: `VisaoGeral`, `Registrar`, `Historico` (lista + detalhe com linha do tempo), `Analises` (engajamento, recebimentos, projetos, relatórios).
+- Regra central: um registro nunca é apagado nem sobrescrito em silêncio; cada atualização guarda "de → para", quem e quando.
+- Integração futura: o extrato é um exemplo fixo (`extratoDemo`); registros importados levam `origem: 'importado'` e `refExterna` para evitar duplicidade.

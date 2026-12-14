@@ -20,10 +20,10 @@ export const MODULES = [
     id: 'memoria',
     path: 'memoria',
     nome: 'Memória Institucional',
-    desc: 'Módulo em preparação. Suas funcionalidades serão definidas na próxima etapa.',
+    desc: 'Registro de acontecimentos, histórico consultável, engajamento dos núcleos, recebimentos e memória dos projetos.',
     icon: 'archive',
-    status: 'em-breve',
-    component: null, // ainda sem código: o Hub mostra uma página de reserva
+    status: 'ativo',
+    component: lazy(() => import('../modules/memoria/index.jsx')),
   },
 ];
 export const getModule = (path) => MODULES.find((m) => m.path === path);
