@@ -5,7 +5,7 @@ import { seed, VP } from './seed.js';
 
 const Ctx = createContext(null);
 export const useMi = () => useContext(Ctx);
-const KEY = 'hubvp.memoria.v2'; // dados exclusivos deste módulo (não se mistura com o Planejamento)
+const KEY = 'hubvp.memoria.v3'; // dados exclusivos deste módulo (não se mistura com o Planejamento)
 const agora = () => { const d = new Date(); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
 const projNucleo = (pid) => PROJETOS.find((p) => p.id === pid)?.nucleoId;
 

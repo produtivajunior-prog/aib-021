@@ -33,7 +33,17 @@ src/
 
 Camada de **memória e acompanhamento**: guarda acontecimentos e histórico, sem duplicar controles financeiros/operacionais existentes.
 Dados e estilos independentes (`hubvp.memoria.v2`, classe `.mi-root`).
-- Categorias (uma página cada): Projetos (RAF, jantar de finalização, reconhecimento de consultores), Engajamento dos núcleos, Pendências institucionais, Decisões e acontecimentos. Mais: Visão geral, Busca e consulta, Painéis e indicadores.
+- Categorias (uma página cada): Projetos (RAF e jantar de finalização; reconhecimentos agora ficam no módulo próprio), Engajamento dos núcleos, Pendências institucionais, Decisões e acontecimentos. Mais: Visão geral, Busca e consulta, Painéis e indicadores.
 - `constants.js`: categorias, tipos de registro e campos de cada tipo (o formulário se monta a partir daqui). `logic.js`: regras (atrasos, prazos de bonificação, informações pendentes, diferenças "de → para").
 - `store.jsx`: estado, permissões por perfil (VP / diretor de núcleo) e ações. Regra central: registro nunca é apagado nem sobrescrito em silêncio; cada atualização guarda o que mudou, quem e quando.
 - Preparado para integração futura: o estado fica isolado em `store.jsx`; trocar o armazenamento local por Neon exige mexer só nele.
+
+
+## Estrutura do Hub (dois ambientes)
+
+- **Entrada**: tela inicial que pede para escolher "Hub da VP" ou "Área dos membros". É só uma demonstração: **ainda não existe login nem proteção real**. A escolha fica no navegador (`hubvp.ambiente`). Próxima etapa: login real (Neon) e lista de membros da VP.
+- **Área dos membros** (`src/hub/AreaMembros.jsx`): só cards de links. Para ativar um card, preencha o `url` em `src/hub/links.js`. Sem `url`, aparece "Link a configurar". Nenhuma informação interna da VP é carregada nesse ambiente.
+- **Hub da VP** (`src/hub/modules.js`): Acompanhamento Financeiro (prévia demonstrativa), Reconhecimento e Bonificações (módulo próprio, `hubvp.reconhecimento.v1`), Planejamento Estratégico, Memória Institucional (`hubvp.memoria.v3`), Central de Links (`hubvp.links.v1`) e Central de Processos (`hubvp.processos.v1`).
+- **Central de Processos**: começa vazia de propósito. Arquivos HTML de execução guiada vão em `public/processos/<nome>/index.html` e são informados como `/processos/<nome>/index.html`.
+- **Como adicionar um módulo**: criar a pasta em `src/modules/<nome>/` (com `index.jsx`) e registrar em `src/hub/modules.js`.
+- Os links e processos ficam salvos só no navegador. Nenhuma ferramenta externa é integrada: são apenas atalhos.

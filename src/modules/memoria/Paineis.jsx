@@ -1,5 +1,5 @@
 import { CATS, NUCLEOS, STATUS } from './constants.js';
-import { addMonths, brl, monthKey, monthLabel, num, aberto, situacaoPrazo, alertasDe } from './logic.js';
+import { addMonths, brl, monthKey, monthLabel, num, aberto, alertasDe } from './logic.js';
 import { useMi } from './store.jsx';
 import { BarChart, Card, Empty, Kpi, Sec } from './ui.jsx';
 
@@ -12,13 +12,10 @@ const NUCCOR = { pres: '#0f766e', gp: '#2a8fbd', com: '#f59e0b', proj: '#7e3ff2'
 export default function Paineis() {
   const { regs, hoje, isVP, perfil } = useMi();
   const por = (t) => regs.filter((r) => r.tipo === t); const cnt = (l, st) => l.filter((r) => r.status === st).length;
-  const raf = por('raf'); const jan = por('jantar'); const rec = por('reconhecimento'); const eng = por('engajamento'); const pen = por('pendencia'); const dec = por('decisao');
+  const raf = por('raf'); const jan = por('jantar'); const eng = por('engajamento'); const pen = por('pendencia'); const dec = por('decisao');
   const mAtual = monthKey(hoje); const meses = Array.from({ length: 6 }, (_, i) => addMonths(mAtual, i - 5)); const meses12 = Array.from({ length: 12 }, (_, i) => addMonths(mAtual, i - 11));
   const nucs = NUCLEOS.filter((n) => n.id !== 'vp' && (isVP || n.id === perfil.nucleoId));
   const janReal = jan.filter((r) => r.status === 'realizado'); const comValor = janReal.filter((r) => num(r.campos.valorGasto) !== null);
-  const consult = [...new Set(rec.map((r) => r.campos.consultor))].map((nome) => ({ nome, l: rec.filter((r) => r.campos.consultor === nome) })).sort((a, b) => b.l.length - a.l.length);
-  const bonif = rec.filter((r) => r.campos.temBonificacao === 'Sim');
-  const vencidas = bonif.filter((r) => r.status === 'aguardando_solicitacao' && situacaoPrazo(r, hoje)?.nivel === 'venc');
   const mesDis = (n, m) => eng.filter((r) => r.nucleoId === n && r.campos.mesRef === m).reduce((a, r) => a + (num(r.campos.valorDisponibilizado) || 0), 0);
   const nSol = (m) => new Set(eng.filter((r) => r.campos.mesRef === m && r.status !== 'cancelada').map((r) => r.nucleoId)).size;
   return (
@@ -30,18 +27,6 @@ export default function Paineis() {
           <Card className="pad"><h4>RAFs por situação</h4><Barras itens={['previsto', 'adiado', 'realizado', 'cancelado'].map((k) => ({ nome: STATUS[k].label, n: cnt(raf, k), cor: STATUS[k].color }))} /></Card>
           <Card className="pad"><h4>Jantares de finalização por situação</h4><Barras itens={['previsto', 'realizado', 'cancelado'].map((k) => ({ nome: STATUS[k].label, n: cnt(jan, k), cor: STATUS[k].color }))} />
             <p className="small muted top">{janReal.length ? <>Valor gasto informado: <b>{brl(comValor.reduce((a, r) => a + num(r.campos.valorGasto), 0))}</b> em {comValor.length} de {janReal.length} jantar(es) realizado(s){comValor.length < janReal.length ? '. Os demais estão sem valor informado, por isso o total não representa todos os jantares.' : '.'}</> : 'Nenhum jantar realizado.'}</p></Card>
-        </div>
-      </Sec>
-
-      <Sec title="Reconhecimentos e bonificações" sub="Quem foi reconhecido, quem solicitou e o que está pendente">
-        <div className="kpis">
-          <Kpi label="Reconhecimentos" value={rec.length} hint={`${consult.length} consultor(es)`} tone="#2a8fbd" />
-          <Kpi label="Com bonificação" value={bonif.length} hint={`${bonif.filter((r) => ['solicitada', 'paga'].includes(r.status)).length} solicitada(s) ou paga(s)`} tone="#10b981" />
-          <Kpi label="Aguardando solicitação" value={cnt(rec, 'aguardando_solicitacao')} hint={`${vencidas.length} com prazo vencido`} tone={vencidas.length ? '#ef4444' : '#f59e0b'} />
-        </div>
-        <div className="two">
-          <Card className="pad"><h4>Reconhecimentos por consultor</h4>{consult.length ? <Barras itens={consult.map((c) => ({ nome: c.nome, n: c.l.length, cor: '#2a8fbd' }))} /> : <Empty>Sem dados.</Empty>}</Card>
-          <Card className="pad"><h4>Bonificações por situação</h4><Barras itens={['aguardando_solicitacao', 'solicitada', 'paga'].map((k) => ({ nome: STATUS[k].label, n: cnt(bonif, k), cor: STATUS[k].color }))} /></Card>
         </div>
       </Sec>
 

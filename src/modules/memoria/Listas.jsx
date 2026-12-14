@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { useMi } from './store.jsx';
 import { Btn, Modal } from './ui.jsx';
 
-const ROT = { tiposReconhecimento: 'Tipos de reconhecimento de consultor', decCategorias: 'Categorias de decisões' };
+const ROT = { decCategorias: 'Categorias de decisões' };
 // Gerenciar categorias (só a VP). Só acrescenta: nada é apagado, para não perder histórico.
 export default function Listas() {
-  const { s, addLista, setModal, toastMsg } = useMi(); const [n, setN] = useState({ tiposReconhecimento: '', decCategorias: '' });
+  const { s, addLista, setModal, toastMsg } = useMi(); const [n, setN] = useState({ decCategorias: '' });
   return (
     <Modal title="Gerenciar categorias" onClose={() => setModal(null)}>
       <div className="mi-modal-b">

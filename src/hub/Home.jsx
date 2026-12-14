@@ -1,23 +1,32 @@
-import { MODULES } from './modules.js';
-import { Icon } from './icons.jsx';
+import { GRUPOS, MODULES } from './modules.js';
+import { Icon, Mark } from './icons.jsx';
 
 export default function Home() {
-  const ativos = MODULES.filter((m) => m.status === 'ativo').length;
   return (
     <>
-      <h1 className="hub-title">Hub da VP</h1>
-      <p className="hub-sub">Ambiente da Vice-Presidência. Escolha um módulo para começar.</p>
-      <div className="hub-sec-h"><h2>Módulos</h2><span>{MODULES.length} módulos · {ativos} ativo(s)</span></div>
-      <div className="hub-cards">
-        {MODULES.map((m) => (
-          <a key={m.id} href={`#/${m.path}`} className="hub-card mod" style={{ textDecoration: 'none', color: 'inherit' }}>
-            <div className="top"><span className={'hub-pill ' + (m.status === 'ativo' ? 'ok' : 'soon')}>{m.status === 'ativo' ? 'Ativo' : 'Em preparação'}</span><Icon name={m.icon} /></div>
-            <h3>{m.nome}</h3>
-            <p>{m.desc}</p>
-            <span className="cta">{m.status === 'ativo' ? 'Abrir módulo →' : 'Ver detalhes →'}</span>
-          </a>
-        ))}
-      </div>
+      <section className="hub-hero">
+        <div className="hh-tx">
+          <span className="hh-tag"><Icon name="shield" />Ambiente restrito · Vice-Presidência</span>
+          <h1>Hub da VP</h1>
+          <p>Os sistemas, a memória, o planejamento e os processos da Vice-Presidência da Produtiva Jr. em um só lugar. Escolha um módulo para começar.</p>
+        </div>
+        <div className="hh-mark"><Mark /></div>
+      </section>
+      {GRUPOS.map((g) => {
+        const mods = MODULES.filter((m) => m.grupo === g.id); if (!mods.length) return null;
+        return (
+          <section key={g.id}>
+            <div className="hub-sec-h"><div><h2>{g.nome}</h2><span>{g.desc}</span></div></div>
+            <div className="hub-cards">
+              {mods.map((m) => (
+                <a key={m.id} href={`#/${m.path}`} className="hub-card mod" style={{ '--mc': m.cor, textDecoration: 'none', color: 'inherit' }}>
+                  <div className="top"><span className="mod-ic"><Icon name={m.icon} /></span>{m.selo === 'mvp' && <span className="hub-pill soon">Prévia (MVP)</span>}</div>
+                  <h3>{m.nome}</h3><p>{m.desc}</p>
+                  <span className="cta">Abrir módulo →</span>
+                </a>))}
+            </div>
+          </section>);
+      })}
     </>
   );
 }

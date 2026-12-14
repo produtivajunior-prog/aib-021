@@ -22,7 +22,7 @@ export const PROJETOS = [
 export const MODALIDADES = ['Pix', 'Caju', 'Reembolso'];
 
 export const CATS = [
-  { id: 'proj', nome: 'Projetos e acontecimentos', curto: 'Projetos', cor: '#10b981', desc: 'RAF, jantar de finalização e reconhecimento de consultores' },
+  { id: 'proj', nome: 'Projetos e acontecimentos', curto: 'Projetos', cor: '#10b981', desc: 'RAF e jantar de finalização' },
   { id: 'eng', nome: 'Engajamento dos núcleos', curto: 'Engajamento', cor: '#7e3ff2', desc: 'Histórico de solicitações por núcleo e por mês' },
   { id: 'pend', nome: 'Pendências institucionais', curto: 'Pendências', cor: '#f59e0b', desc: 'Assuntos que precisam de atenção, responsável e próxima ação' },
   { id: 'dec', nome: 'Decisões e acontecimentos', curto: 'Decisões', cor: '#2a8fbd', desc: 'Decisões, acordos e informações que não podem se perder' },
@@ -87,7 +87,6 @@ export const DATAS = ['data', ...Object.keys(CAMPOS).filter((k) => CAMPOS[k].typ
 export const TIPOS = {
   raf: { cat: 'proj', nome: 'RAF', campos: ['dataPrevista', 'dataEfetiva', 'observacoes'], req: ['dataPrevista'], projeto: 'req', status: ['previsto', 'realizado', 'adiado', 'cancelado'], statusIni: 'previsto', aberto: ['previsto', 'adiado'], dataDe: (c) => c.dataEfetiva || c.dataPrevista },
   jantar: { cat: 'proj', nome: 'Jantar de finalização', campos: ['dataPrevista', 'dataEfetiva', 'valorGasto', 'observacoes'], req: ['dataPrevista'], projeto: 'req', status: ['previsto', 'realizado', 'cancelado'], statusIni: 'previsto', aberto: ['previsto'], dataDe: (c) => c.dataEfetiva || c.dataPrevista },
-  reconhecimento: { cat: 'proj', nome: 'Reconhecimento de consultor', campos: ['consultor', 'tipoReconhecimento', 'temBonificacao', 'valorBonificacao', 'prazoDias', 'solicitou', 'dataSolicitacao', 'observacoes'], req: ['consultor', 'tipoReconhecimento', 'temBonificacao'], projeto: 'req', dataLabel: 'Data do reconhecimento', status: ['sem_bonificacao', 'aguardando_solicitacao', 'solicitada', 'paga'], statusIni: 'aguardando_solicitacao', aberto: ['aguardando_solicitacao', 'solicitada'], defaults: { prazoDias: 45 } },
   engajamento: { cat: 'eng', nome: 'Solicitação de engajamento', campos: ['mesRef', 'valorSolicitado', 'valorAprovado', 'modalidade', 'valorDisponibilizado', 'dataDisponibilizacao', 'valorUtilizado', 'observacoes'], req: ['mesRef', 'valorSolicitado'], nucleo: 'req', dataLabel: 'Data da solicitação', status: ['solicitada', 'aprovada', 'disponibilizada', 'negada', 'cancelada'], statusIni: 'solicitada', aberto: ['solicitada', 'aprovada'] },
   pendencia: { cat: 'pend', nome: 'Pendência institucional', campos: ['prazo', 'proximaAcao'], req: ['proximaAcao'], nucleo: 'opt', projeto: 'opt', descricao: 'Descrição', dataLabel: 'Data de abertura', status: ['aberta', 'andamento', 'aguardando_terceiros', 'concluida'], statusIni: 'aberta', aberto: ['aberta', 'andamento', 'aguardando_terceiros'], tituloObrig: true },
   decisao: { cat: 'dec', nome: 'Decisão ou acontecimento', campos: ['categoriaDec', 'contexto', 'decisao', 'motivo', 'envolvidos', 'proximosPassos', 'prazo'], req: ['decisao'], nucleo: 'opt', projeto: 'opt', dataLabel: 'Data', status: ['vigente', 'em_acompanhamento', 'concluida', 'revogada'], statusIni: 'vigente', aberto: ['vigente', 'em_acompanhamento'], tituloObrig: true },

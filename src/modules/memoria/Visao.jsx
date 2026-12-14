@@ -10,7 +10,6 @@ export default function Visao() {
   const mAtual = monthKey(hoje);
   const rafs = por('raf').filter((r) => aberto(r) && r.campos.dataPrevista >= hoje).sort((a, b) => a.campos.dataPrevista.localeCompare(b.campos.dataPrevista));
   const jantares = por('jantar').filter((r) => aberto(r) && r.campos.dataPrevista >= hoje).sort((a, b) => a.campos.dataPrevista.localeCompare(b.campos.dataPrevista));
-  const recPend = por('reconhecimento').filter((r) => r.status === 'aguardando_solicitacao' || r.status === 'solicitada').sort((a, b) => (prazoRec(a) || '9').localeCompare(prazoRec(b) || '9'));
   const eng = por('engajamento').sort((a, b) => b.data.localeCompare(a.data)).slice(0, 5);
   const engMes = por('engajamento').filter((r) => r.campos.mesRef === mAtual);
   const pend = por('pendencia').filter((r) => aberto(r));
@@ -33,7 +32,6 @@ export default function Visao() {
       <div className="kpis">
         <Kpi label="Próximas RAFs" value={rafs.length} hint={rafs[0] ? `a próxima em ${fmtData(rafs[0].campos.dataPrevista)}` : 'nenhuma prevista'} tone="#10b981" onClick={() => setPagina('proj')} />
         <Kpi label="Jantares previstos" value={jantares.length} hint={jantares[0] ? `o próximo em ${fmtData(jantares[0].campos.dataPrevista)}` : 'nenhum previsto'} tone="#10b981" onClick={() => setPagina('proj')} />
-        <Kpi label="Bonificações a solicitar" value={recPend.filter((r) => r.status === 'aguardando_solicitacao').length} hint={`${recPend.filter((r) => situacaoPrazo(r, hoje)?.nivel === 'venc').length} com prazo vencido`} tone="#f59e0b" onClick={() => setPagina('proj')} />
         <Kpi label={`Engajamento em ${monthLabel(mAtual)}`} value={`${engMes.length} solicitação(ões)`} hint="neste mês" tone="#7e3ff2" onClick={() => setPagina('eng')} />
         <Kpi label="Pendências em aberto" value={pend.length} hint={`${pend.filter((r) => alertasDe(r, hoje).some((a) => a.nivel === 'red')).length} atrasada(s)`} tone={pend.some((r) => alertasDe(r, hoje).some((a) => a.nivel === 'red')) ? '#ef4444' : '#f59e0b'} onClick={() => setPagina('pend')} />
       </div>
@@ -57,9 +55,6 @@ export default function Visao() {
       </div>
 
       <div className="two">
-        <Sec title="Reconhecimentos e bonificações pendentes">
-          <Card>{recPend.length === 0 ? <Empty>Nenhuma bonificação pendente.</Empty> : recPend.map((r) => { const s = situacaoPrazo(r, hoje); return <LinhaReg key={r.id} r={r} extra={r.status === 'aguardando_solicitacao' && s ? <span className={s.nivel === 'venc' ? 'late' : s.nivel === 'prox' ? 'pend' : 'small muted'}>{s.txt}</span> : <span className="small muted">solicitada em {fmtData(r.campos.dataSolicitacao)}</span>} />; })}</Card>
-        </Sec>
         <Sec title="Solicitações de engajamento recentes" action={<Btn variant="ghost" onClick={() => setPagina('eng')}>Ver engajamento →</Btn>}>
           <Card>{eng.length === 0 ? <Empty>Sem solicitações.</Empty> : eng.map((r) => <LinhaReg key={r.id} r={r} extra={<span className="small muted">{fmtData(r.data)}</span>} />)}</Card>
         </Sec>

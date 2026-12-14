@@ -48,19 +48,6 @@ export function seed() {
   P('jan4', 'p3', { dataPrevista: d(18) }, 'previsto', [[-15, DP, 'Jantar previsto']]);
   P('jan5', 'p6', { dataPrevista: d(-20) }, 'previsto', [[-60, DP, 'Jantar previsto'], [-20, DP, 'Cancelado: cliente indisponível', { status: 'cancelado', campos: { observacoes: 'Cliente sem disponibilidade; encerramento por e-mail.' } }]]);
 
-  // ---------- Reconhecimentos de consultores ----------
-  const REC = (id, pid, consultor, tipoR, dias, camp, status, steps, extra = {}) => R.push(reg(id, { tipo: 'reconhecimento', projetoId: pid, data: d(dias), responsavel: DP, status, campos: { consultor, tipoReconhecimento: tipoR, ...camp }, criadoPorNucleo: 'proj', ...extra }, steps));
-  const B = (v, p = 45) => ({ temBonificacao: 'Sim', valorBonificacao: v, prazoDias: p, solicitou: 'Não' });
-  const SOL = (dia) => ({ status: 'solicitada', campos: { solicitou: 'Sim', dataSolicitacao: d(dia) } });
-  REC('rec1', 'p1', 'Ana Beatriz Lima', 'Consultor destaque do projeto', -60, B(200), 'aguardando_solicitacao', [[-60, DP, 'Reconhecimento registrado'], [-52, DP, 'Consultora solicitou a bonificação', SOL(-52)], [-45, VP, 'Bonificação paga', { status: 'paga' }]]);
-  REC('rec2', 'p1', 'Carlos Eduardo Nunes', 'Consultor destaque do projeto', -60, B(200), 'aguardando_solicitacao', [[-60, DP, 'Reconhecimento registrado'], [-30, DP, 'Consultor ainda não solicitou; lembrete enviado', {}]]);
-  REC('rec3', 'p2', 'Mariana Duarte', 'Entrega acima do esperado', -30, B(150), 'aguardando_solicitacao', [[-30, DP, 'Reconhecimento registrado']]);
-  REC('rec4', 'p3', 'Rafael Souza', 'Elogio do cliente', -40, B(150), 'aguardando_solicitacao', [[-40, DP, 'Reconhecimento registrado']]);
-  REC('rec5', 'p2', 'Júlia Campos', 'Reconhecimento em RAF', -20, { temBonificacao: 'Não' }, 'sem_bonificacao', [[-20, DP, 'Reconhecimento registrado (sem bonificação)']]);
-  REC('rec6', 'p3', 'Ana Beatriz Lima', 'Entrega acima do esperado', -10, B(200), 'aguardando_solicitacao', [[-10, DP, 'Reconhecimento registrado'], [-4, DP, 'Consultora solicitou a bonificação', SOL(-4)]]);
-  REC('rec7', 'p4', 'Pedro Almeida', 'Consultor destaque do projeto', -410, B(180, 30), 'aguardando_solicitacao', [[-410, EX, 'Reconhecimento registrado'], [-400, EX, 'Bonificação solicitada', SOL(-400)], [-385, EXVP, 'Bonificação paga', { status: 'paga' }]], { responsavel: EX, responsavelAtivo: false });
-  REC('rec8', 'p1', 'Mariana Duarte', 'Reconhecimento em RAF', -116, { temBonificacao: 'Não' }, 'sem_bonificacao', [[-116, DP, 'Reconhecido durante a RAF do projeto']]);
-
   // ---------- Engajamento dos núcleos ----------
   const mAtual = monthKey(T);
   const ENG = (nuc, off, o) => {
