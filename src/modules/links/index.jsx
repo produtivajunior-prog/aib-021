@@ -12,6 +12,7 @@ const SEED = [
   ['Financeiro', 'Formulário de gestão financeira', 'Formulário da gestão financeira.', 'form'],
   ['Financeiro', 'Solicitação de processo de pagamento', 'Formulário para solicitar um processo de pagamento.', 'form'],
   ['Processos e operação', 'Monday — Processos de pagamento', 'Quadro onde os processos de pagamento são acompanhados.', 'folder'],
+  ['Processos e operação', 'Monday — Gestão financeira', 'Quadro da gestão financeira no Monday.', 'folder'],
   ['Processos e operação', 'Cadastro de projetos dos closers', 'Cadastro de projetos realizado pelos closers.', 'folder'],
   ['Pessoas', 'Portal do Membro', 'Carteira PIPJ, pagamentos e reembolsos.', 'users'],
   ['Gasolina', 'Planilha de controle de gasolina', 'Planilha usada no controle de gasolina.', 'form'],

@@ -12,8 +12,7 @@ export const MEMBROS = [
   { grupo: 'Cadastro de projetos', desc: 'Para os closers registrarem novos projetos.', itens: [
     { nome: 'Cadastro de projetos', desc: 'Cadastro de projetos realizado pelos closers.', icon: 'folder', url: null },
   ] },
-  { grupo: 'Planilhas e ferramentas', desc: 'Controle de gasolina.', itens: [
-    { nome: 'Planilha de controle de gasolina', desc: 'Planilha usada no controle de gasolina.', icon: 'form', url: null },
+  { grupo: 'Planilhas e ferramentas', desc: 'Sistema de gasolina.', itens: [
     { nome: 'Sistema de gasolina', desc: 'Sistema de gasolina utilizado atualmente.', icon: 'fuel', url: null },
   ] },
 ];
